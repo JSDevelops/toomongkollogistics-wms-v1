@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ฝ่ายผู้อนุมัติ (Approver Workspace) - บริษัท โตมงคล จำกัด</title>
+  <!-- Google Fonts: Outfit for numbers/headings, Inter for Thai text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .font-outfit {
+      font-family: 'Outfit', sans-serif;
+    }
+    .glow-indigo {
+      box-shadow: 0 0 50px -10px rgba(99, 102, 241, 0.12);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(51, 65, 85, 0.4);
+      backdrop-filter: blur(16px);
+    }
+    /* Simple custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.8);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.3);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.6);
+    }
+  </style>
+</head>
+<body class="min-h-full bg-slate-950 text-slate-100 flex flex-col justify-between overflow-x-hidden antialiased">
+
+  <!-- Security Guard check BEFORE page content loads to prevent flash of unauthorized screen -->
+  <script>
+    const currentUser = JSON.parse(localStorage.getItem("tmk_current_user"));
+    if (!currentUser || (currentUser.role !== 'Approver' && currentUser.role !== 'Admin')) {
+      alert("❌ คุณไม่มีสิทธิ์เข้าใช้งานหน้านี้เฉพาะผู้อนุมัติหรือผู้ดูแลระบบเท่านั้น กรุณาเข้าสู่ระบบใหม่");
+      window.location.href = "index.html";
+    }
+  </script>
+
+  <!-- Background decorative light blobs -->
+  <div class="absolute top-[-10%] left-[-10%] w-[60%] h-[40%] rounded-full bg-indigo-900/10 blur-[150px] pointer-events-none"></div>
+  <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-violet-900/10 blur-[150px] pointer-events-none"></div>
+
+  <!-- MAIN APP WORKSPACE -->
+  <div id="app-workspace" class="w-full max-w-6xl mx-auto px-4 py-6 relative z-10 flex-grow flex flex-col">
+    
+    <!-- Top Header & User Profile Info -->
+    <header class="flex flex-col md:flex-row items-center justify-between gap-4 mb-8 border-b border-slate-900 pb-6">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 shadow-inner">
+          <svg class="w-7 h-7 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0-17.25a3.75 3.75 0 1 1-3.75 3.75M12 3a3.75 3.75 0 1 0 3.75 3.75M12 20.25a3.75 3.75 0 1 1-3.75-3.75M12 20.25a3.75 3.75 0 1 0 3.75-3.75M5.25 9.75h13.5m-13.5 4.5h13.5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight font-outfit bg-gradient-to-r from-white via-slate-100 to-indigo-300 bg-clip-text text-transparent">
+            TOOMONGKOL LOGISTICS (APPROVER)
+          </h1>
+          <p class="text-xs text-indigo-400/80 font-medium tracking-wide">
+            ระบบตรวจสอบและอนุมัติรายการเพิ่ม/แก้ไข/ลบข้อมูลสินค้าในคลัง (หนองคาย)
+          </p>
+        </div>
+      </div>
+
+      <!-- Sync Status & Active Profile Panel -->
+      <div class="flex items-center gap-3">
+        <!-- Profile box -->
+        <div id="userProfileHeader" class="flex items-center gap-2 px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-xl">
+          <span class="text-xs font-bold text-indigo-300" id="userProfileName">ผู้ใช้งาน</span>
+          <span class="text-[9px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider" id="userProfileRole">Approver</span>
+          <button onclick="handleLogout()" class="text-[10px] text-rose-400 hover:text-rose-300 ml-2 font-medium cursor-pointer transition-colors">
+            ✕ ออกจากระบบ
+          </button>
+        </div>
+
+        <span id="syncStatus" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          พร้อมเชื่อมต่อ
+        </span>
+        <button onclick="fetchDashboardData()" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-indigo-400 hover:border-indigo-500/40 transition-all cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1 1 21.21 8H17m-6 4v5h.582m-15.356-2A8.001 8.001 0 1 1 3.21 16H7"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Hub Shortcuts -->
+    <div id="navigationHub" class="mb-8 p-1.5 rounded-2xl bg-slate-900/80 border border-slate-800/80 flex gap-2 max-w-lg mx-auto w-full shadow-inner">
+      <a href="admin.html" id="nav-admin" class="hidden flex-grow flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer text-slate-400 hover:text-slate-200 hover:bg-slate-950/40">
+        🛡️ หน้าแอดมิน
+      </a>
+      <a href="warehouse.html" id="nav-warehouse" class="flex-grow flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer text-slate-400 hover:text-slate-200 hover:bg-slate-950/40">
+        📦 หน้าคลังสินค้า
+      </a>
+      <a href="approver.html" id="nav-approver" class="flex-grow flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer bg-indigo-600 text-white shadow-md">
+        ⚖️ หน้าอนุมัติ
+      </a>
+    </div>
+
+    <!-- Active Approver View -->
+    <div id="view-approver" class="space-y-6">
+      
+      <!-- Stats Approvals -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
+          <h3 class="text-base font-bold flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+            รายการคำขออนุมัติคลังสินค้า (Inventory Approval Requests)
+          </h3>
+          <span class="text-xs bg-indigo-500/10 text-indigo-400 px-3 py-1 rounded-full font-bold" id="approver-pending-count">คำขอคงค้าง: 0</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm whitespace-nowrap">
+            <thead class="bg-slate-950 text-slate-400 text-xs font-semibold uppercase">
+              <tr>
+                <th class="px-5 py-3.5">รหัสคำขอ</th>
+                <th class="px-5 py-3.5">ประเภท</th>
+                <th class="px-5 py-3.5">รหัสสินค้า</th>
+                <th class="px-5 py-3.5">รายละเอียดการปรับเปลี่ยน</th>
+                <th class="px-5 py-3.5">ผู้ยื่นคำขอ</th>
+                <th class="px-5 py-3.5">สถานะ</th>
+                <th class="px-5 py-3.5 text-center">การตัดสินใจ</th>
+              </tr>
+            </thead>
+            <tbody id="approver-table-body" class="divide-y divide-slate-800/80">
+              <!-- Dynamic -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Footer Branding -->
+  <footer class="py-4 text-center text-[10px] text-slate-600 border-t border-slate-900/60 relative z-10 mt-6 font-medium">
+    &copy; 2026 บริษัท โตมงคล จำกัด (หนองคาย) • ระบบคลังสินค้าและจัดส่งอัจฉริยะ (WMS)
+  </footer>
+
+  <script>
+    const API_ENDPOINT = "https://script.google.com/macros/s/AKfycbxoMyYRU8U25ELhLQOgieHDbEFchYiQ17jAnUoDbpOW6-3uiwbGsUXFrFKki9i_TRL9bg/exec";
+
+    let appState = {
+      inventory: [],
+      orders: [],
+      logistics: [],
+      users: [],
+      approvals: []
+    };
+
+    window.onload = function() {
+      // โหลดประวัติความยินยอมโปรไฟล์พนักงานคลังสินค้า
+      document.getElementById('userProfileName').innerText = currentUser.user_name;
+      document.getElementById('userProfileRole').innerText = translateRole(currentUser.role);
+      
+      // ปรับปรุง Navbar
+      if (currentUser.role === 'Admin') {
+        document.getElementById('nav-admin').classList.remove('hidden');
+      }
+      
+      fetchDashboardData();
+    };
+
+    function translateRole(role) {
+      if (role === 'Admin') return 'ผู้ดูแลระบบ (Admin)';
+      if (role === 'Warehouse') return 'ฝ่ายคลังสินค้า (Warehouse)';
+      if (role === 'Driver') return 'พนักงานขับรถ (Driver)';
+      if (role === 'Approver') return 'ผู้อนุมัติ (Approver)';
+      return role;
+    }
+
+    // ออกจากระบบ
+    function handleLogout() {
+      localStorage.removeItem("tmk_current_user");
+      window.location.href = "index.html";
+    }
+
+    // โหลดข้อมูลแดชบอร์ดจากหลังบ้าน
+    function fetchDashboardData() {
+      const syncStatus = document.getElementById('syncStatus');
+      syncStatus.innerText = "🔄 กำลังซิงค์ข้อมูล...";
+      syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+
+      fetch(`${API_ENDPOINT}?action=getDashboardData`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "success") {
+            appState.inventory = data.inventory || [];
+            appState.orders = data.orders || [];
+            appState.logistics = data.logistics || [];
+            appState.users = data.users || [];
+            appState.approvals = data.approvals || [];
+
+            updateApproverUI();
+            
+            syncStatus.innerText = "✅ ซิงค์เสร็จสิ้น";
+            syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+          } else {
+            showError("ล้มเหลว: " + data.message);
+          }
+        })
+        .catch(err => {
+          showError("ข้อผิดพลาดการเชื่อมต่อ: " + err.message);
+        });
+    }
+
+    function showError(msg) {
+      const syncStatus = document.getElementById('syncStatus');
+      syncStatus.innerText = "❌ เชื่อมต่อล้มเหลว";
+      syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20";
+      alert(msg);
+    }
+
+    function updateApproverUI() {
+      const pendingCountSpan = document.getElementById('approver-pending-count');
+      const tableBody = document.getElementById('approver-table-body');
+      
+      if (!tableBody) return;
+      tableBody.innerHTML = '';
+
+      if (!appState.approvals || appState.approvals.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="7" class="px-5 py-4 text-center text-slate-500">ไม่มีประวัติหรือคำขออนุมัติค้างพิจารณา</td></tr>`;
+        if (pendingCountSpan) pendingCountSpan.innerText = "คำขอคงค้าง: 0";
+        return;
+      }
+
+      const pendingRequests = appState.approvals.filter(r => r.status === 'Pending');
+      if (pendingCountSpan) pendingCountSpan.innerText = `คำขอคงค้าง: ${pendingRequests.length}`;
+
+      const sortedApprovals = [...appState.approvals].sort((a, b) => {
+        if (a.status === 'Pending' && b.status !== 'Pending') return -1;
+        if (a.status !== 'Pending' && b.status === 'Pending') return 1;
+        return new Date(b.updated_at) - new Date(a.updated_at);
+      });
+
+      sortedApprovals.forEach(req => {
+        let typeBadge = '';
+        if (req.request_type === 'Add Product') typeBadge = '<span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-bold">➕ เพิ่มสินค้า</span>';
+        else if (req.request_type === 'Edit Product') typeBadge = '<span class="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded-full font-bold">✏️ แก้ไขข้อมูล</span>';
+        else if (req.request_type === 'Delete Product') typeBadge = '<span class="text-xs bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2 py-0.5 rounded-full font-bold">🗑️ แจ้งลบ</span>';
+
+        let statusBadge = '';
+        if (req.status === 'Pending') statusBadge = '<span class="px-2 py-0.5 text-xs rounded-full bg-slate-900 border border-slate-700 text-slate-400">รออนุมัติ</span>';
+        else if (req.status === 'Approved') statusBadge = '<span class="px-2 py-0.5 text-xs rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">อนุมัติแล้ว</span>';
+        else if (req.status === 'Rejected') statusBadge = '<span class="px-2 py-0.5 text-xs rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400">ปฏิเสธแล้ว</span>';
+
+        let detailsHtml = '';
+        try {
+          const det = JSON.parse(req.details);
+          if (req.request_type === 'Delete Product') {
+            detailsHtml = `<span class="text-rose-400 font-semibold">ลบสินค้า: ${det.product_name}</span>`;
+          } else {
+            detailsHtml = `
+              <div class="text-xs space-y-0.5 text-slate-300">
+                <p><b>ชื่อ:</b> ${det.product_name}</p>
+                <p><b>ยอดเริ่มต้น:</b> ${det.stock_qty} ชิ้น • <b>ขั้นต่ำเตือน:</b> ${det.reorder_point} ชิ้น</p>
+                <p><b>ราคา:</b> ${det.price} บาท • <b>โซนจัดเก็บ:</b> <span class="text-indigo-400 font-semibold">${det.warehouse_location}</span></p>
+              </div>`;
+          }
+        } catch(e) {
+          detailsHtml = `<span class="text-slate-500">${req.details}</span>`;
+        }
+
+        let actionBtns = '';
+        if (req.status === 'Pending') {
+          actionBtns = `
+            <div class="flex justify-center gap-2">
+              <button onclick="handleRespondRequest('${req.request_id}', 'Approved')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">👍 อนุมัติ</button>
+              <button onclick="handleRespondRequest('${req.request_id}', 'Rejected')" class="bg-rose-600/20 hover:bg-rose-600/40 text-rose-400 border border-rose-500/30 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">👎 ปฏิเสธ</button>
+            </div>`;
+        } else {
+          actionBtns = `<span class="text-[10px] text-slate-500">พิจารณาโดย: ${req.approver_id || 'ระบบ'}</span>`;
+        }
+
+        tableBody.innerHTML += `
+          <tr class="hover:bg-slate-900/30 transition-colors">
+            <td class="px-5 py-4 font-semibold font-outfit text-indigo-300">${req.request_id}</td>
+            <td class="px-5 py-4">${typeBadge}</td>
+            <td class="px-5 py-4 font-outfit font-semibold">${req.product_id}</td>
+            <td class="px-5 py-4">${detailsHtml}</td>
+            <td class="px-5 py-4 text-xs text-slate-400">${req.requested_by}</td>
+            <td class="px-5 py-4">${statusBadge}</td>
+            <td class="px-5 py-4 text-center">${actionBtns}</td>
+          </tr>`;
+      });
+    }
+
+    function handleRespondRequest(requestId, status) {
+      const confirmAction = confirm(`คุณยืนยันที่จะทำรายการ "${status === 'Approved' ? 'อนุมัติ' : 'ปฏิเสธ'}" คำขอรหัส ${requestId} หรือไม่?`);
+      if (!confirmAction) return;
+
+      const payload = {
+        action: "respondToApprovalRequest",
+        request_id: requestId,
+        status: status,
+        approver_id: currentUser ? currentUser.user_id : "Approver"
+      };
+
+      const syncStatus = document.getElementById('syncStatus');
+      syncStatus.innerText = "✍️ กำลังบันทึกการอนุมัติ...";
+      syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+
+      fetch(API_ENDPOINT, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success") {
+          alert('ดำเนินการพิจารณาเรียบร้อยแล้ว!');
+          fetchDashboardData();
+        } else {
+          showError("ล้มเหลว: " + data.message);
+        }
+      })
+      .catch(err => {
+        showError("เกิดข้อผิดพลาด: " + err.message);
+      });
+    }
+  </script>
+</body>
+</html>

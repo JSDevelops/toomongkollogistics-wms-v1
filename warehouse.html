@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ฝ่ายจัดการคลังสินค้า (WMS) - บริษัท โตมงคล จำกัด</title>
+  <!-- Google Fonts: Outfit for numbers/headings, Inter for Thai text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .font-outfit {
+      font-family: 'Outfit', sans-serif;
+    }
+    .glow-indigo {
+      box-shadow: 0 0 50px -10px rgba(99, 102, 241, 0.12);
+    }
+    .glow-rose {
+      box-shadow: 0 0 25px -5px rgba(244, 63, 94, 0.25);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(51, 65, 85, 0.4);
+      backdrop-filter: blur(16px);
+    }
+    /* Simple custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.8);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.3);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.6);
+    }
+  </style>
+</head>
+<body class="min-h-full bg-slate-950 text-slate-100 flex flex-col justify-between overflow-x-hidden antialiased">
+
+  <!-- Security Guard check BEFORE page content loads to prevent flash of unauthorized screen -->
+  <script>
+    const currentUser = JSON.parse(localStorage.getItem("tmk_current_user"));
+    if (!currentUser || (currentUser.role !== 'Warehouse' && currentUser.role !== 'Admin' && currentUser.role !== 'Approver')) {
+      alert("❌ คุณไม่มีสิทธิ์เข้าใช้งานหน้านี้เฉพาะฝ่ายคลังสินค้าหรือผู้มีสิทธิ์เท่านั้น กรุณาเข้าสู่ระบบใหม่");
+      window.location.href = "index.html";
+    }
+  </script>
+
+  <!-- Background decorative light blobs -->
+  <div class="absolute top-[-10%] left-[-10%] w-[60%] h-[40%] rounded-full bg-indigo-900/10 blur-[150px] pointer-events-none"></div>
+  <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-violet-900/10 blur-[150px] pointer-events-none"></div>
+
+  <!-- MAIN APP WORKSPACE -->
+  <div id="app-workspace" class="w-full max-w-6xl mx-auto px-4 py-6 relative z-10 flex-grow flex flex-col">
+    
+    <!-- Top Header & User Profile Info -->
+    <header class="flex flex-col md:flex-row items-center justify-between gap-4 mb-8 border-b border-slate-900 pb-6">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 shadow-inner">
+          <svg class="w-7 h-7 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight font-outfit bg-gradient-to-r from-white via-slate-100 to-indigo-300 bg-clip-text text-transparent">
+            TOOMONGKOL LOGISTICS (WMS)
+          </h1>
+          <p class="text-xs text-indigo-400/80 font-medium tracking-wide">
+            ระบบบริหารจัดการคลังสินค้า ตัดสต็อกเรียลไทม์ และเตรียมจัดส่ง (หนองคาย)
+          </p>
+        </div>
+      </div>
+
+      <!-- Sync Status & Active Profile Panel -->
+      <div class="flex items-center gap-3">
+        <!-- Profile box -->
+        <div id="userProfileHeader" class="flex items-center gap-2 px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-xl">
+          <span class="text-xs font-bold text-indigo-300" id="userProfileName">ผู้ใช้งาน</span>
+          <span class="text-[9px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider" id="userProfileRole">Warehouse</span>
+          <button onclick="handleLogout()" class="text-[10px] text-rose-400 hover:text-rose-300 ml-2 font-medium cursor-pointer transition-colors">
+            ✕ ออกจากระบบ
+          </button>
+        </div>
+
+        <span id="syncStatus" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          พร้อมเชื่อมต่อ
+        </span>
+        <button onclick="fetchDashboardData()" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-indigo-400 hover:border-indigo-500/40 transition-all cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1 1 21.21 8H17m-6 4v5h.582m-15.356-2A8.001 8.001 0 1 1 3.21 16H7"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Hub Shortcuts -->
+    <div id="navigationHub" class="mb-8 p-1.5 rounded-2xl bg-slate-900/80 border border-slate-800/80 flex gap-2 max-w-lg mx-auto w-full shadow-inner">
+      <a href="admin.html" id="nav-admin" class="hidden flex-grow flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer text-slate-400 hover:text-slate-200 hover:bg-slate-950/40">
+        🛡️ หน้าแอดมิน
+      </a>
+      <a href="warehouse.html" id="nav-warehouse" class="flex-grow flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer bg-indigo-600 text-white shadow-md">
+        📦 หน้าคลังสินค้า
+      </a>
+      <a href="approver.html" id="nav-approver" class="hidden flex-grow flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer text-slate-400 hover:text-slate-200 hover:bg-slate-950/40">
+        ⚖️ หน้าอนุมัติ
+      </a>
+    </div>
+
+    <!-- Active WMS View -->
+    <div id="view-warehouse" class="space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- LEFT / CENTER: Packing Queue & New Order -->
+        <div class="lg:col-span-2 space-y-6">
+          
+          <!-- Packing Queue List -->
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
+              <h3 class="text-base font-bold flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+                คิวออเดอร์เบิกจัดสินค้า (Packing Queue)
+              </h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead class="bg-slate-950 text-slate-400 text-xs font-semibold uppercase">
+                  <tr>
+                    <th class="px-5 py-3.5">รหัสออเดอร์</th>
+                    <th class="px-5 py-3.5">รหัสสินค้า</th>
+                    <th class="px-5 py-3.5">จำนวนจัด</th>
+                    <th class="px-5 py-3.5">พิกัดจัดเก็บ</th>
+                    <th class="px-5 py-3.5">สถานะคิว</th>
+                    <th class="px-5 py-3.5">การกระทำ</th>
+                  </tr>
+                </thead>
+                <tbody id="wh-packing-table-body" class="divide-y divide-slate-800/80">
+                  <!-- Dynamic -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- New Order Form for Warehouse -->
+          <div id="wh-create-order-card" class="glass-card rounded-2xl p-6 glow-indigo relative overflow-hidden transition-all duration-300">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+                สร้างใบจัดส่งสินค้า / สร้างออเดอร์ใหม่หน้าคลัง
+              </h3>
+              <span class="text-[9px] bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded font-bold uppercase tracking-wider">Warehouse Direct</span>
+            </div>
+            <form id="wh-create-order-form" onsubmit="handleWarehouseCreateOrder(event)" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 mb-1">ชื่อลูกค้าผู้รับ</label>
+                  <input type="text" id="wh-order-cust-name" required placeholder="คุณสมชาย ใจดี" class="w-full bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-300">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 mb-1">รหัสสินค้า / รายการสินค้า</label>
+                  <input type="text" id="wh-order-prod-id" list="wh-product-suggestions" required placeholder="พิมพ์ระบุรหัสสินค้าใหม่ หรือเลือกแนะนำ..." class="w-full bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-300">
+                  <datalist id="wh-product-suggestions">
+                    <!-- Dynamic suggestions filled in JS -->
+                  </datalist>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 mb-1">จำนวนที่สั่งซื้อ</label>
+                  <input type="number" id="wh-order-qty" required min="1" placeholder="10" class="w-full bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-300">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 mb-1">ที่อยู่ผู้รับจัดส่งปลายทาง</label>
+                  <input type="text" id="wh-order-delivery-addr" required placeholder="123 ถ.มิตรภาพ อ.เมือง จ.หนองคาย" class="w-full bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-300">
+                </div>
+              </div>
+
+              <!-- Custom Dual Mode cards selection -->
+              <div class="mt-2">
+                <label class="block text-xs font-semibold text-slate-400 mb-2">โหมดการสร้างออเดอร์</label>
+                <input type="hidden" id="wh-order-mode" value="standard">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div id="card-mode-standard" onclick="updateWarehouseOrderMode('standard')" class="cursor-pointer border border-indigo-500 bg-indigo-500/10 text-white rounded-xl p-4 transition-all duration-200 hover:border-indigo-400 flex items-start gap-3">
+                    <div class="p-2 rounded-lg bg-indigo-600/20 text-indigo-400 mt-0.5">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path>
+                      </svg>
+                    </div>
+                    <div>
+                      <p class="text-sm font-bold">เข้าคิวจัดของปกติ (Standard Queue)</p>
+                      <p class="text-[10px] text-indigo-200/60 mt-1 leading-relaxed">
+                        บันทึกเข้าระบบเป็นสถานะ "รอจัดสินค้า" เพื่อจัดของและมอบหมายงานให้คนขับรถทีหลัง
+                      </p>
+                    </div>
+                  </div>
+                  <div id="card-mode-instant" onclick="updateWarehouseOrderMode('instant')" class="cursor-pointer border border-slate-800 bg-slate-950/40 text-slate-400 rounded-xl p-4 transition-all duration-200 hover:border-slate-700 flex items-start gap-3">
+                    <div class="p-2 rounded-lg bg-slate-800 text-slate-500 mt-0.5" id="wh-instant-icon-bg">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"></path>
+                      </svg>
+                    </div>
+                    <div>
+                      <p class="text-sm font-bold text-slate-300" id="wh-instant-title">ตัดสต็อกพร้อมส่งทันที (Instant Ship)</p>
+                      <p class="text-[10px] text-slate-500 mt-1 leading-relaxed" id="wh-instant-desc">
+                        ตัดสต็อกคงคลังทันที และบันทึกคำสั่งซื้อเป็นสถานะ "กำลังจัดส่ง" เพื่อปล่อยรถวิ่งทันที
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-right pt-2">
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 px-6 rounded-xl text-sm transition-all shadow-md cursor-pointer flex items-center justify-center gap-1.5 ml-auto active:scale-[0.98]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path>
+                  </svg>
+                  บันทึกสร้างใบจัดส่งสินค้า
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR: Barcode Scanner & Realtime Stock -->
+        <div class="space-y-6">
+          <div class="glass-card rounded-2xl p-5">
+            <h3 class="text-base font-bold mb-4 flex items-center gap-2">
+              <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+              จำลองสแกนบาร์โค้ดตัดสต็อก
+            </h3>
+            
+            <!-- Virtual Barcode Scanner UI -->
+            <div class="bg-slate-950 rounded-xl p-4 border border-slate-800 text-center mb-4 relative overflow-hidden">
+              <div class="absolute inset-x-0 top-1/2 h-0.5 bg-rose-500 shadow-md shadow-rose-500/50 animate-bounce"></div>
+              <div class="py-12 border-2 border-dashed border-slate-800 rounded-lg flex flex-col items-center justify-center">
+                <svg class="w-10 h-10 text-slate-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h.01M16 20h2M4 4h16v16H4V4Z"></path>
+                </svg>
+                <p class="text-xs text-slate-500">จำลองยิงบาร์โค้ดตัดสต็อกอัตโนมัติ</p>
+              </div>
+            </div>
+
+            <!-- Barcode Form manual -->
+            <form id="wh-scan-form" onsubmit="handleManualStockCut(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">รหัสสินค้า (Product ID)</label>
+                <select id="wh-cut-prod-id" required class="w-full bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-300">
+                  <option value="">-- เลือกรหัสสินค้า --</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">จำนวนที่เบิกเบิกออก</label>
+                <input type="number" id="wh-cut-qty" required min="1" placeholder="1" class="w-full bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500">
+              </div>
+              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition-all shadow-md cursor-pointer">
+                ⚡ บันทึกตัดสต็อกเรียลไทม์
+              </button>
+            </form>
+          </div>
+          
+          <!-- Realtime Warehouse Stock Info -->
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+                สต็อกสินค้าจริงคงคลัง
+              </h3>
+              <button onclick="openInvReqModal('Add Product')" class="text-xs bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-400 border border-indigo-500/30 px-2.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer">
+                เสนอเพิ่ม ➕
+              </button>
+            </div>
+            <div class="space-y-3" id="wh-inventory-list">
+              <!-- Dynamic -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Modal สำหรับส่งคำขอเพิ่ม/แก้ไขสินค้า -->
+  <div id="inv-req-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden p-4 bg-slate-950/80 backdrop-blur-sm animate-fade-in">
+    <div class="glass-card w-full max-w-lg rounded-3xl p-6 glow-indigo relative border border-slate-800">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h3 id="inv-req-modal-title" class="text-base font-bold text-slate-100 flex items-center gap-2">
+          <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+          ส่งคำขอจัดการสินค้าคงคลัง
+        </h3>
+        <button onclick="closeInvReqModal()" class="text-slate-400 hover:text-slate-200 cursor-pointer text-lg font-bold">✕</button>
+      </div>
+
+      <form id="inv-req-form" onsubmit="submitInventoryRequest(event)" class="space-y-4">
+        <input type="hidden" id="inv-req-type" value="Add Product">
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div class="col-span-2 md:col-span-1">
+            <label class="block text-xs font-semibold text-slate-400 mb-1">รหัสสินค้า (Product ID)</label>
+            <input type="text" id="inv-req-prod-id" required placeholder="เช่น PRD-004" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-200">
+          </div>
+          <div class="col-span-2 md:col-span-1">
+            <label class="block text-xs font-semibold text-slate-400 mb-1">ชื่อสินค้า</label>
+            <input type="text" id="inv-req-prod-name" required placeholder="เช่น รำละเอียดเกรด A" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">จำนวนตั้งต้น</label>
+            <input type="number" id="inv-req-qty" required min="0" placeholder="100" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">จุดเตือนสต็อกต่ำกว่า (Reorder Point)</label>
+            <input type="number" id="inv-req-reorder" required min="0" placeholder="15" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">ราคาขายต่อชิ้น (บาท)</label>
+            <input type="number" id="inv-req-price" required min="0" step="0.01" placeholder="450" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">โซนจัดเก็บในคลัง (Location)</label>
+            <input type="text" id="inv-req-location" required placeholder="เช่น Zone A3" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-200">
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
+          <button type="button" onclick="closeInvReqModal()" class="px-4 py-2 bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold transition-all cursor-pointer">
+            ยกเลิก
+          </button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition-all shadow-md cursor-pointer">
+            ส่งคำขออนุมัติ
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer Branding -->
+  <footer class="py-4 text-center text-[10px] text-slate-600 border-t border-slate-900/60 relative z-10 mt-6 font-medium">
+    &copy; 2026 บริษัท โตมงคล จำกัด (หนองคาย) • ระบบคลังสินค้าและจัดส่งอัจฉริยะ (WMS)
+  </footer>
+
+  <script>
+    const API_ENDPOINT = "https://script.google.com/macros/s/AKfycbxoMyYRU8U25ELhLQOgieHDbEFchYiQ17jAnUoDbpOW6-3uiwbGsUXFrFKki9i_TRL9bg/exec";
+
+    let appState = {
+      inventory: [],
+      orders: [],
+      logistics: [],
+      users: [],
+      approvals: []
+    };
+
+    window.onload = function() {
+      // โหลดประวัติความยินยอมโปรไฟล์พนักงานคลังสินค้า
+      document.getElementById('userProfileName').innerText = currentUser.user_name;
+      document.getElementById('userProfileRole').innerText = translateRole(currentUser.role);
+      
+      // ปรับปรุง Navbar
+      if (currentUser.role === 'Admin') {
+        document.getElementById('nav-admin').classList.remove('hidden');
+        document.getElementById('nav-approver').classList.remove('hidden');
+      } else if (currentUser.role === 'Approver') {
+        document.getElementById('nav-approver').classList.remove('hidden');
+      }
+      
+      fetchDashboardData();
+    };
+
+    function translateRole(role) {
+      if (role === 'Admin') return 'ผู้ดูแลระบบ (Admin)';
+      if (role === 'Warehouse') return 'ฝ่ายคลังสินค้า (Warehouse)';
+      if (role === 'Driver') return 'พนักงานขับรถ (Driver)';
+      if (role === 'Approver') return 'ผู้อนุมัติ (Approver)';
+      return role;
+    }
+
+    function handleLogout() {
+      localStorage.removeItem("tmk_current_user");
+      window.location.href = "index.html";
+    }
+
+    function fetchDashboardData() {
+      const syncStatus = document.getElementById('syncStatus');
+      syncStatus.innerText = "🔄 กำลังซิงค์ข้อมูล...";
+      syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+
+      fetch(`${API_ENDPOINT}?action=getDashboardData`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "success") {
+            appState.inventory = data.inventory || [];
+            appState.orders = data.orders || [];
+            appState.logistics = data.logistics || [];
+            appState.users = data.users || [];
+            appState.approvals = data.approvals || [];
+
+            updateWarehouseUI();
+            
+            syncStatus.innerText = "✅ ซิงค์เสร็จสิ้น";
+            syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+          } else {
+            showError("ล้มเหลว: " + data.message);
+          }
+        })
+        .catch(err => {
+          showError("ข้อผิดพลาดการเชื่อมต่อ: " + err.message);
+        });
+    }
+
+    function showError(msg) {
+      const syncStatus = document.getElementById('syncStatus');
+      syncStatus.innerText = "❌ เชื่อมต่อล้มเหลว";
+      syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20";
+      alert(msg);
+    }
+
+    function updateWarehouseUI() {
+      // 1. เติมรหัสสินค้าในฟอร์มจำลองคีย์ตัดสต็อก
+      const stockCutSelect = document.getElementById('wh-cut-prod-id');
+      stockCutSelect.innerHTML = '<option value="">-- เลือกรหัสสินค้า --</option>';
+      appState.inventory.forEach(item => {
+        stockCutSelect.innerHTML += `<option value="${item.product_id}">${item.product_id} - ${item.product_name}</option>`;
+      });
+
+      // 2. เติมรายชื่อสินค้าและสต็อกในฝั่งคลัง พร้อมปุ่ม ขอแก้ไข / แจ้งลบ
+      const whStockDiv = document.getElementById('wh-inventory-list');
+      whStockDiv.innerHTML = '';
+      appState.inventory.forEach(item => {
+        const isLow = parseInt(item.stock_qty) <= parseInt(item.reorder_point);
+        whStockDiv.innerHTML += `
+          <div class="p-3 bg-slate-950/40 border ${isLow ? 'border-rose-500/40 glow-rose' : 'border-slate-800/80'} rounded-xl space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-semibold text-slate-200">${item.product_name}</p>
+                <p class="text-[10px] text-slate-500 font-outfit mt-0.5">โซน: ${item.warehouse_location} • รหัส: ${item.product_id}</p>
+                <p class="text-[10px] text-indigo-400/80 font-semibold font-outfit">ราคา: ${item.price || 0} บาท</p>
+              </div>
+              <span class="font-outfit font-bold text-sm ${isLow ? 'text-rose-400' : 'text-slate-300'}">${item.stock_qty} ชิ้น</span>
+            </div>
+            <div class="flex gap-2 pt-1.5 border-t border-slate-900/60 justify-end">
+              <button onclick="openInvReqModal('Edit Product', '${item.product_id}')" class="text-[10px] bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 px-2 py-1 rounded font-semibold cursor-pointer transition-all">
+                ✏️ ขอแก้ไข
+              </button>
+              <button onclick="requestDeleteProduct('${item.product_id}')" class="text-[10px] bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 px-2 py-1 rounded font-semibold cursor-pointer transition-all">
+                🗑️ แจ้งลบ
+              </button>
+            </div>
+          </div>`;
+      });
+
+      // 3. เติมรายการแนะนำสินค้าใน Datalist ของฝั่งคลังสินค้า
+      const whSuggestions = document.getElementById('wh-product-suggestions');
+      if (whSuggestions) {
+        whSuggestions.innerHTML = '';
+        appState.inventory.forEach(item => {
+          whSuggestions.innerHTML += `<option value="${item.product_id}">${item.product_name} (${item.warehouse_location}) - สต็อก: ${item.stock_qty}</option>`;
+        });
+      }
+
+      // 4. แสดงคิวเตรียมเบิกสินค้า (Orders waiting to be packed: Pending or Packing)
+      const whPackingTableBody = document.getElementById('wh-packing-table-body');
+      whPackingTableBody.innerHTML = '';
+
+      const packingOrders = appState.orders.filter(order => order.status === 'Pending' || order.status === 'Packing');
+      if (packingOrders.length === 0) {
+        whPackingTableBody.innerHTML = `<tr><td colspan="6" class="px-5 py-4 text-center text-slate-500">ไม่มีคิวออเดอร์รอจัดเตรียมสินค้า</td></tr>`;
+      } else {
+        packingOrders.forEach(order => {
+          const product = appState.inventory.find(p => p.product_id === order.product_id);
+          const location = product ? product.warehouse_location : 'N/A';
+          let actionBtn = '';
+          let statusBadge = '';
+
+          if (order.status === 'Pending') {
+            statusBadge = '<span class="px-2 py-0.5 text-xs rounded-full bg-slate-900 border border-slate-700 text-slate-400">รอจัดสินค้า</span>';
+            actionBtn = `<button onclick="startPacking('${order.order_id}')" class="bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-400 border border-indigo-500/30 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer">📦 จัดของ</button>`;
+          } else if (order.status === 'Packing') {
+            statusBadge = '<span class="px-2 py-0.5 text-xs rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 animate-pulse">กำลังจัดเตรียม</span>';
+            actionBtn = `<button onclick="finishPacking('${order.order_id}', '${order.product_id}', ${order.order_qty})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer">⚡ สแกนตัดสต็อก</button>`;
+          }
+
+          whPackingTableBody.innerHTML += `
+            <tr class="hover:bg-slate-900/30 transition-colors">
+              <td class="px-5 py-4 font-semibold font-outfit text-indigo-300">${order.order_id}</td>
+              <td class="px-5 py-4">${order.product_id}</td>
+              <td class="px-5 py-4 font-semibold font-outfit">${order.order_qty}</td>
+              <td class="px-5 py-4 font-semibold font-outfit text-amber-400">${location}</td>
+              <td class="px-5 py-4">${statusBadge}</td>
+              <td class="px-5 py-4">${actionBtn}</td>
+            </tr>`;
+        });
+      }
+    }
+
+    // เริ่มเตรียมของ (เปลี่ยนสถานะจาก Pending -> Packing)
+    function startPacking(orderId) {
+      const payload = {
+        action: "updateOrderStatus",
+        order_id: orderId,
+        status: "Packing"
+      };
+
+      const syncStatus = document.getElementById('syncStatus');
+      syncStatus.innerText = "📦 เริ่มบรรจุของลงกล่อง...";
+      syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+
+      fetch(API_ENDPOINT, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success") {
+          fetchDashboardData();
+        } else {
+          showError("ล้มเหลว: " + data.message);
+        }
+      })
+      .catch(err => {
+        showError("เกิดข้อผิดพลาด: " + err.message);
+      });
+    }
+
+    // บรรจุของเสร็จและตัดสต็อก (Warehouse Picked)
+    function finishPacking(orderId, productId, qty) {
+      const confirmCut = confirm(`ระบบจะตัดยอดสินค้าคลังรหัส ${productId} ทันทีจำนวน ${qty} ชิ้น กรุณายืนยันการตัดของสำเร็จ`);
+      if (!confirmCut) return;
+
+      const syncStatus = document.getElementById('syncStatus');
+      syncStatus.innerText = "⚡ กำลังตัดยอดสต็อกในคลัง...";
+      syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+
+      // ขั้นตอนที่ 1: ยิง POST ไปตัดยอดสต็อก Inventory
+      fetch(API_ENDPOINT, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "updateStock",
+          product_id: productId,
+          qty_to_cut: qty
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success") {
+          // ขั้นตอนที่ 2: ปรับสถานะ Order เป็น Shipping หรือ Packed 
+          fetch(API_ENDPOINT, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "updateOrderStatus",
+              order_id: orderId,
+              status: "Shipping"
+            })
+          })
+          .then(res => res.json())
+          .then(resOrder => {
+            if (resOrder.status === "success") {
+              alert('สแกนตัดสต็อกในคลังและนำขึ้นเตรียมรถขนส่งสำเร็จ!');
+              fetchDashboardData();
+            } else {
+              showError("ล้มเหลว: " + resOrder.message);
+            }
+          });
+        } else {
+          showError("ล้มเหลวในการตัดคลังสินค้า: " + data.message);
+        }
+      })
+      .catch(err => {
+        showError("เกิดข้อผิดพลาด: " + err.message);
+      });
+    }
+
+    // พนักงานคลังพิมพ์ตัดสต็อกสินค้าในโกดังแบบคีย์มือ
+    function handleManualStockCut(e) {
+      e.preventDefault();
+      const productId = document.getElementById('wh-cut-prod-id').value;
+      const qty = parseInt(document.getElementById('wh-cut-qty').value);
+
+      if (!productId) {
+        alert('กรุณาเลือกรายการสินค้าที่ตัดสต็อก');
+        return;
+      }
+
+      const syncStatus = document.getElementById('syncStatus');
+      syncStatus.innerText = "⚡ กำลังบันทึกตัดสต็อก...";
+      syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+
+      fetch(API_ENDPOINT, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "updateStock",
+          product_id: productId,
+          qty_to_cut: qty
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success") {
+          alert(data.message);
+          document.getElementById('wh-scan-form').reset();
+          fetchDashboardData();
+        } else {
+          showError("ล้มเหลว: " + data.message);
+        }
+      })
+      .catch(err => {
+        showError("เกิดข้อผิดพลาด: " + err.message);
+      });
+    }
+
+    // เลือกโหมดการเบิก
+    function updateWarehouseOrderMode(mode) {
+      const modeInput = document.getElementById('wh-order-mode');
+      const cardStandard = document.getElementById('card-mode-standard');
+      const cardInstant = document.getElementById('card-mode-instant');
+      const instantIconBg = document.getElementById('wh-instant-icon-bg');
+      const instantTitle = document.getElementById('wh-instant-title');
+      const instantDesc = document.getElementById('wh-instant-desc');
+
+      if (!modeInput || !cardStandard || !cardInstant) return;
+
+      modeInput.value = mode;
+
+      if (mode === 'standard') {
+        cardStandard.className = "cursor-pointer border border-indigo-500 bg-indigo-500/10 text-white rounded-xl p-4 transition-all duration-200 hover:border-indigo-400 flex items-start gap-3";
+        cardInstant.className = "cursor-pointer border border-slate-800 bg-slate-950/40 text-slate-400 rounded-xl p-4 transition-all duration-200 hover:border-slate-700 flex items-start gap-3";
+        if (instantIconBg) instantIconBg.className = "p-2 rounded-lg bg-slate-800 text-slate-500 mt-0.5";
+        if (instantTitle) instantTitle.className = "text-sm font-bold text-slate-300";
+        if (instantDesc) instantDesc.className = "text-[10px] text-slate-500 mt-1 leading-relaxed";
+      } else {
+        cardStandard.className = "cursor-pointer border border-slate-800 bg-slate-950/40 text-slate-400 rounded-xl p-4 transition-all duration-200 hover:border-slate-700 flex items-start gap-3";
+        cardInstant.className = "cursor-pointer border border-indigo-500 bg-indigo-500/10 text-white rounded-xl p-4 transition-all duration-200 hover:border-indigo-400 flex items-start gap-3";
+        if (instantIconBg) instantIconBg.className = "p-2 rounded-lg bg-indigo-600/20 text-indigo-400 mt-0.5";
+        if (instantTitle) instantTitle.className = "text-sm font-bold text-indigo-300";
+        if (instantDesc) instantDesc.className = "text-[10px] text-indigo-200/60 mt-1 leading-relaxed";
+      }
+    }
+
+    // สร้างออเดอร์ทางคลังสินค้า
+    function handleWarehouseCreateOrder(e) {
+      e.preventDefault();
+      const customerName = document.getElementById('wh-order-cust-name').value.trim();
+      const deliveryAddress = document.getElementById('wh-order-delivery-addr').value.trim();
+      const productId = document.getElementById('wh-order-prod-id').value;
+      const orderQty = parseInt(document.getElementById('wh-order-qty').value);
+      const instantShip = document.getElementById('wh-order-mode').value === 'instant';
+
+      if (!productId) {
+        alert('กรุณาระบุรหัสสินค้า');
+        return;
+      }
+
+      const payload = {
+        action: "createOrder",
+        customer_name: customerName,
+        delivery_address: deliveryAddress,
+        product_id: productId,
+        order_qty: orderQty,
+        instant_ship: instantShip
+      };
+
+      const syncStatus = document.getElementById('syncStatus');
+      syncStatus.innerText = "✍️ กำลังสร้างออเดอร์ใหม่...";
+      syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+
+      fetch(API_ENDPOINT, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success") {
+          alert('สร้างออเดอร์สำเร็จ! รหัสออเดอร์: ' + data.order_id);
+          document.getElementById('wh-create-order-form').reset();
+          updateWarehouseOrderMode('standard');
+          fetchDashboardData();
+        } else {
+          showError("ล้มเหลว: " + data.message);
+        }
+      })
+      .catch(err => {
+        showError("เกิดข้อผิดพลาด: " + err.message);
+      });
+    }
+
+    // เปิด Modal คำขอ
+    function openInvReqModal(type, prodId = '') {
+      document.getElementById('inv-req-modal').classList.remove('hidden');
+      document.getElementById('inv-req-type').value = type;
+      
+      const modalTitle = document.getElementById('inv-req-modal-title');
+      const prodIdInput = document.getElementById('inv-req-prod-id');
+      const prodNameInput = document.getElementById('inv-req-prod-name');
+      const qtyInput = document.getElementById('inv-req-qty');
+      const reorderInput = document.getElementById('inv-req-reorder');
+      const priceInput = document.getElementById('inv-req-price');
+      const locInput = document.getElementById('inv-req-location');
+
+      if (type === 'Add Product') {
+        modalTitle.innerHTML = `<span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span> ยื่นคำขอเสนอเพิ่มสินค้าใหม่`;
+        prodIdInput.value = '';
+        prodIdInput.readOnly = false;
+        prodIdInput.placeholder = 'เช่น PRD-004';
+        
+        prodNameInput.value = '';
+        qtyInput.value = '';
+        reorderInput.value = '';
+        priceInput.value = '';
+        locInput.value = '';
+      } else if (type === 'Edit Product') {
+        modalTitle.innerHTML = `<span class="w-1.5 h-4 bg-amber-500 rounded-full"></span> ยื่นคำขอแก้ไขข้อมูลสินค้า`;
+        prodIdInput.value = prodId;
+        prodIdInput.readOnly = true;
+
+        const item = appState.inventory.find(i => i.product_id === prodId);
+        if (item) {
+          prodNameInput.value = item.product_name || '';
+          qtyInput.value = item.stock_qty || '';
+          reorderInput.value = item.reorder_point || '';
+          priceInput.value = item.price || '';
+          locInput.value = item.warehouse_location || '';
+        }
+      }
+    }
+
+    function closeInvReqModal() {
+      document.getElementById('inv-req-modal').classList.add('hidden');
+      document.getElementById('inv-req-form').reset();
+    }
+
+    function submitInventoryRequest(e) {
+      e.preventDefault();
+      const type = document.getElementById('inv-req-type').value;
+      const prodId = document.getElementById('inv-req-prod-id').value.trim();
+      const prodName = document.getElementById('inv-req-prod-name').value.trim();
+      const qty = parseInt(document.getElementById('inv-req-qty').value);
+      const reorder = parseInt(document.getElementById('inv-req-reorder').value);
+      const price = parseFloat(document.getElementById('inv-req-price').value);
+      const location = document.getElementById('inv-req-location').value.trim();
+
+      const details = {
+        product_name: prodName,
+        stock_qty: qty,
+        reorder_point: reorder,
+        price: price,
+        warehouse_location: location
+      };
+
+      const payload = {
+        action: "createApprovalRequest",
+        request_type: type,
+        product_id: prodId,
+        details: details,
+        requested_by: currentUser ? currentUser.user_id : "Warehouse"
+      };
+
+      const syncStatus = document.getElementById('syncStatus');
+      syncStatus.innerText = "⚖️ กำลังส่งคำขออนุมัติ...";
+      syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+
+      fetch(API_ENDPOINT, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success") {
+          alert('ยื่นคำขอไปยังผู้อนุมัติสำเร็จแล้ว! รหัสอ้างอิง: ' + data.request_id);
+          closeInvReqModal();
+          fetchDashboardData();
+        } else {
+          showError("ล้มเหลว: " + data.message);
+        }
+      })
+      .catch(err => {
+        showError("เกิดข้อผิดพลาด: " + err.message);
+      });
+    }
+
+    function requestDeleteProduct(prodId) {
+      const item = appState.inventory.find(i => i.product_id === prodId);
+      const prodName = item ? item.product_name : '';
+      const confirmDelete = confirm(`คุณต้องการส่งคำขอ "ลบสินค้า" รหัส ${prodId} (${prodName}) ออกจากระบบใช่หรือไม่?\nคำขอนี้จะต้องผ่านการอนุมัติก่อนจึงจะลบจริง`);
+      if (!confirmDelete) return;
+
+      const payload = {
+        action: "createApprovalRequest",
+        request_type: "Delete Product",
+        product_id: prodId,
+        details: { product_name: prodName },
+        requested_by: currentUser ? currentUser.user_id : "Warehouse"
+      };
+
+      const syncStatus = document.getElementById('syncStatus');
+      syncStatus.innerText = "⚖️ ส่งคำขอแจ้งลบ...";
+      syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+
+      fetch(API_ENDPOINT, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success") {
+          alert('ส่งคำขอแจ้งลบสินค้าไปยังผู้อนุมัติเรียบร้อยแล้ว!');
+          fetchDashboardData();
+        } else {
+          showError("ล้มเหลว: " + data.message);
+        }
+      })
+      .catch(err => {
+        showError("เกิดข้อผิดพลาด: " + err.message);
+      });
+    }
+  </script>
+</body>
+</html>

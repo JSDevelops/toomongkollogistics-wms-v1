@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full scroll-smooth">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คู่มือการใช้งานระบบคลังสินค้าและจัดส่ง - โตมงคล (หนองคาย)</title>
+  <!-- Google Fonts: Outfit for headings/numbers, Inter for Thai text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .font-outfit {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(51, 65, 85, 0.35);
+      backdrop-filter: blur(16px);
+    }
+
+    .glass-sidebar {
+      background: rgba(10, 15, 30, 0.8);
+      border-right: 1px solid rgba(51, 65, 85, 0.3);
+      backdrop-filter: blur(20px);
+    }
+
+    /* Smooth Scroll Spy Highlight simulation or nice transitions */
+    .menu-link.active {
+      color: #818cf8;
+      border-left-color: #6366f1;
+      background: rgba(99, 102, 241, 0.05);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.25);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.5);
+    }
+  </style>
+</head>
+
+<body class="min-h-full bg-slate-950 text-slate-100 flex flex-col justify-between overflow-x-hidden antialiased">
+
+  <!-- Background decorative light blobs -->
+  <div
+    class="fixed top-[-10%] left-[-10%] w-[50%] h-[40%] rounded-full bg-indigo-900/10 blur-[150px] pointer-events-none z-0">
+  </div>
+  <div
+    class="fixed bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-violet-900/10 blur-[150px] pointer-events-none z-0">
+  </div>
+
+  <!-- Outer container with sidebar layout -->
+  <div class="w-full flex min-h-screen relative z-10">
+
+    <!-- LEFT SIDEBAR: Navigation Menu -->
+    <aside class="w-72 hidden lg:flex flex-col fixed inset-y-0 left-0 glass-sidebar z-20 p-6 overflow-y-auto">
+      <div class="flex items-center gap-3 mb-8 border-b border-slate-900 pb-5">
+        <div class="p-2 rounded-xl bg-indigo-600/10 border border-indigo-500/20 shadow-inner text-indigo-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold tracking-tight font-outfit text-white">TOOMONGKOL DOCS</h1>
+          <p class="text-[10px] text-indigo-400 font-semibold uppercase tracking-wider">WMS & LOGISTICS v2.0</p>
+        </div>
+      </div>
+
+      <nav class="space-y-6 flex-grow">
+        <div>
+          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">ภาพรวมของระบบ</p>
+          <ul class="space-y-1 text-xs">
+            <li>
+              <a href="#overview"
+                class="menu-link block py-2 px-3 rounded-lg border-l-2 border-transparent text-slate-400 hover:text-white hover:bg-slate-900/30 transition-all">
+                🔹 ภาพรวม & โครงสร้างโปรเจค
+              </a>
+            </li>
+            <li>
+              <a href="#credentials"
+                class="menu-link block py-2 px-3 rounded-lg border-l-2 border-transparent text-slate-400 hover:text-white hover:bg-slate-900/30 transition-all">
+                🔑 รหัสบัญชีทดสอบ
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">การจัดเตรียมระบบหลังบ้าน</p>
+          <ul class="space-y-1 text-xs">
+            <li>
+              <a href="#google-sheets"
+                class="menu-link block py-2 px-3 rounded-lg border-l-2 border-transparent text-slate-400 hover:text-white hover:bg-slate-900/30 transition-all">
+                📊 1. โครงสร้าง Google Sheets
+              </a>
+            </li>
+            <li>
+              <a href="#apps-script"
+                class="menu-link block py-2 px-3 rounded-lg border-l-2 border-transparent text-slate-400 hover:text-white hover:bg-slate-900/30 transition-all">
+                ⚙️ 2. ติดตั้ง Apps Script (code.gs)
+              </a>
+            </li>
+            <li>
+              <a href="#line-notify"
+                class="menu-link block py-2 px-3 rounded-lg border-l-2 border-transparent text-slate-400 hover:text-white hover:bg-slate-900/30 transition-all">
+                💬 3. เชื่อมไลน์แจ้งเตือน Line Notify
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">หน้าเว็บ 5 บทบาทหลัก</p>
+          <ul class="space-y-1 text-xs">
+            <li>
+              <a href="#page-portal"
+                class="menu-link block py-2 px-3 rounded-lg border-l-2 border-transparent text-slate-400 hover:text-white hover:bg-slate-900/30 transition-all">
+                🚪 index.html (Portal Login)
+              </a>
+            </li>
+            <li>
+              <a href="#page-admin"
+                class="menu-link block py-2 px-3 rounded-lg border-l-2 border-transparent text-slate-400 hover:text-white hover:bg-slate-900/30 transition-all">
+                🛡️ admin.html (ผู้ดูแลระบบ)
+              </a>
+            </li>
+            <li>
+              <a href="#page-warehouse"
+                class="menu-link block py-2 px-3 rounded-lg border-l-2 border-transparent text-slate-400 hover:text-white hover:bg-slate-900/30 transition-all">
+                📦 warehouse.html (ฝ่ายคลังสินค้า)
+              </a>
+            </li>
+            <li>
+              <a href="#page-approver"
+                class="menu-link block py-2 px-3 rounded-lg border-l-2 border-transparent text-slate-400 hover:text-white hover:bg-slate-900/30 transition-all">
+                ⚖️ approver.html (ฝ่ายผู้อนุมัติ)
+              </a>
+            </li>
+            <li>
+              <a href="#page-driver"
+                class="menu-link block py-2 px-3 rounded-lg border-l-2 border-transparent text-slate-400 hover:text-white hover:bg-slate-900/30 transition-all">
+                🚚 driver.html (พนักงานขับรถ)
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">อ้างอิงและถามตอบ</p>
+          <ul class="space-y-1 text-xs">
+            <li>
+              <a href="#developer-ref"
+                class="menu-link block py-2 px-3 rounded-lg border-l-2 border-transparent text-slate-400 hover:text-white hover:bg-slate-900/30 transition-all">
+                💻 API Reference (Actions)
+              </a>
+            </li>
+            <li>
+              <a href="#troubleshooting"
+                class="menu-link block py-2 px-3 rounded-lg border-l-2 border-transparent text-slate-400 hover:text-white hover:bg-slate-900/30 transition-all">
+                🔧 แก้ไขปัญหา (Troubleshooting)
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="pt-4 border-t border-slate-900 text-center text-[10px] text-slate-500">
+        &copy; 2026 บริษัท โตมงคล จำกัด
+      </div>
+    </aside>
+
+    <!-- RIGHT CONTENT: Documentation Body -->
+    <main class="flex-grow lg:ml-72 p-4 md:p-8 lg:p-12 overflow-x-hidden">
+
+      <!-- Top header for mobile -->
+      <header class="flex lg:hidden items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-900">
+        <div class="flex items-center gap-2">
+          <span class="text-indigo-400 text-lg">📖</span>
+          <span class="font-outfit font-bold text-sm tracking-wide text-white">TOOMONGKOL LOGISTICS MANUAL</span>
+        </div>
+        <div class="text-[9px] bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded font-bold uppercase">v2.0</div>
+      </header>
+
+      <!-- Main Docs Section -->
+      <div class="max-w-4xl mx-auto space-y-16">
+
+        <!-- SECTION: Overview -->
+        <section id="overview" class="space-y-6">
+          <div class="border-b border-slate-900 pb-4">
+            <h2 class="text-2xl font-extrabold font-outfit text-white tracking-tight">ภาพรวม & สถาปัตยกรรมระบบ</h2>
+            <p class="text-slate-400 text-sm mt-1">รายละเอียดโครงสร้างการทำงานและแนวคิดการแยกระบบแบบ Multi-page
+              Standalone</p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 glow-indigo space-y-4">
+            <p class="text-sm leading-relaxed text-slate-300">
+              ระบบ <strong>Toomongkol WMS & Logistics (v2.0)</strong>
+              ได้รับการพัฒนาโดยปรับเปลี่ยนโครงสร้างจากบอร์ดรวมหน้าที่ไฟล์เดียว (Single Page dashboard) ไปเป็น
+              <strong>สถาปัตยกรรมการแยกหน้าเว็บย่อยที่เป็นอิสระจากกัน (Multi-page Standalone Architecture)</strong>
+              เพื่อลดเวลาโหลดทรัพยากรหน้าบ้าน เพิ่มระบบความปลอดภัยที่แน่นหนาขึ้น
+              และการจัดสัดส่วนสิทธิ์ของบทบาทหน้าที่ของทีมงานอย่างรัดกุมที่สุด
+            </p>
+
+            <div class="bg-slate-950/80 rounded-2xl p-5 border border-slate-900 space-y-3">
+              <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">โครงข่ายการเชื่อมต่อข้อมูลในระบบ
+              </h4>
+              <!-- Simple interactive flows in layout -->
+              <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-center text-xs">
+                <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl">
+                  <p class="font-bold text-white">index.html</p>
+                  <p class="text-[10px] text-slate-500 mt-1">ประตูยืนยันตน</p>
+                </div>
+                <div class="flex items-center justify-center text-indigo-500 text-lg font-bold">➡️</div>
+                <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl md:col-span-2">
+                  <p class="font-bold text-indigo-300">หน้าการทำงานย่อย (4 หน้า)</p>
+                  <p class="text-[10px] text-slate-500 mt-1">Admin / Warehouse / Approver / Driver</p>
+                </div>
+                <div class="flex items-center justify-center text-indigo-500 text-lg font-bold">➡️</div>
+              </div>
+              <div class="p-4 bg-indigo-950/20 border border-indigo-900/30 rounded-xl text-center text-xs">
+                <p class="font-semibold text-indigo-300">หลังบ้าน (Google Sheets + Google Apps Script Web App API)</p>
+                <p class="text-[10px] text-slate-400 mt-1">ซิงค์บันทึกฐานข้อมูลคลัง ยอดขาย อนุมัติ และยิง Line Notify
+                  แจ้งเตือนพนักงานขับรถวิ่งงาน</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mt-4">
+              <div class="p-4 bg-slate-950/40 rounded-xl border border-slate-800/80">
+                <span class="text-xl">⚡</span>
+                <h4 class="font-bold mt-2 text-white">ประสิทธิภาพสูง</h4>
+                <p class="text-slate-400 mt-1 leading-relaxed">แยกการดึงข้อมูลเฉพาะที่จำเป็นในแต่ละบทบาท ลด JS Load
+                  ทำให้เปิดหน้าเว็บได้อย่างคล่องตัว</p>
+              </div>
+              <div class="p-4 bg-slate-950/40 rounded-xl border border-slate-800/80">
+                <span class="text-xl">🔒</span>
+                <h4 class="font-bold mt-2 text-white">การควบคุมสิทธิ์อย่างเข้มงวด</h4>
+                <p class="text-slate-400 mt-1 leading-relaxed">
+                  ป้องกันผู้ใช้งานปกติแอบเปิดดูหลังบ้านของแอดมินหรือผู้อนุมัติด้วยสคริปต์ตรวจสิทธิ์ Client Guard</p>
+              </div>
+              <div class="p-4 bg-slate-950/40 rounded-xl border border-slate-800/80">
+                <span class="text-xl">📦</span>
+                <h4 class="font-bold mt-2 text-white">ระบบอัจฉริยะลื่นไหล</h4>
+                <p class="text-slate-400 mt-1 leading-relaxed">การสร้างออเดอร์ตัดสต็อกทันที (Instant Ship)
+                  หรือแบบคิวปกติ ตลอดจนการเซ็นจอมือถือบันทึกส่ง Drive</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: Credentials -->
+        <section id="credentials" class="space-y-6">
+          <div class="border-b border-slate-900 pb-4">
+            <h2 class="text-2xl font-extrabold font-outfit text-white tracking-tight">🔑 รหัสบัญชีทดสอบระบบ</h2>
+            <p class="text-slate-400 text-sm mt-1">ข้อมูลรหัสผ่านตัวอย่างสำหรับการทดลองเล่นทุกบทบาทหน้าที่</p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 glow-indigo space-y-4">
+            <p class="text-sm text-slate-300">
+              เมื่อเปิดใช้งานระบบครั้งแรก โครงสร้างของข้อมูลทดสอบ (สร้างโดยฟังก์ชัน `setupSampleData`)
+              จะมีบัญชีทดสอบที่กำหนดรหัสและขอบเขตหน้าที่ไว้ดังตารางด้านล่างนี้:
+            </p>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full text-left text-xs whitespace-nowrap">
+                <thead class="bg-slate-900 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
+                  <tr>
+                    <th class="px-4 py-3">บทบาท</th>
+                    <th class="px-4 py-3">รหัสเข้าระบบ (Passcode)</th>
+                    <th class="px-4 py-3">พนักงานในระบบ</th>
+                    <th class="px-4 py-3">สิทธิ์และลิงก์ที่เข้าถึงได้</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60 bg-slate-950/40 text-slate-300">
+                  <tr class="hover:bg-slate-900/20">
+                    <td class="px-4 py-3.5 font-semibold text-white">🛡️ Admin</td>
+                    <td class="px-4 py-3.5"><code
+                        class="bg-slate-900 px-2 py-0.5 rounded font-outfit text-indigo-400">123456</code></td>
+                    <td class="px-4 py-3.5">แอดมิน สมเจต</td>
+                    <td class="px-4 py-3.5 text-slate-400">เข้าถึงได้ทุกหน้าในระบบ (<a href="admin.html" target="_blank" class="text-indigo-400 font-semibold hover:underline">🔗 ลิงก์เปิดหน้าแอดมิน</a>)
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-slate-900/20">
+                    <td class="px-4 py-3.5 font-semibold text-white">📦 Warehouse</td>
+                    <td class="px-4 py-3.5"><code
+                        class="bg-slate-900 px-2 py-0.5 rounded font-outfit text-indigo-400">usr-warehouse</code></td>
+                    <td class="px-4 py-3.5">พนักงานคลัง สมศักดิ์</td>
+                    <td class="px-4 py-3.5 text-slate-400">เข้าถึงหน้าคลังสินค้าเท่านั้น (<a href="warehouse.html" target="_blank" class="text-indigo-400 font-semibold hover:underline">🔗 ลิงก์เปิดหน้าคลัง</a>)</td>
+                  </tr>
+                  <tr class="hover:bg-slate-900/20">
+                    <td class="px-4 py-3.5 font-semibold text-white">⚖️ Approver</td>
+                    <td class="px-4 py-3.5"><code
+                        class="bg-slate-900 px-2 py-0.5 rounded font-outfit text-indigo-400">usr-approver</code></td>
+                    <td class="px-4 py-3.5">ผู้อนุมัติ วิชัย</td>
+                    <td class="px-4 py-3.5 text-slate-400">เข้าถึงหน้าอนุมัติ (<a href="approver.html" target="_blank" class="text-indigo-400 font-semibold hover:underline">🔗 ลิงก์เปิดหน้าอนุมัติ</a>) และหน้าคลังสินค้า</td>
+                  </tr>
+                  <tr class="hover:bg-slate-900/20">
+                    <td class="px-4 py-3.5 font-semibold text-white">🚚 Driver</td>
+                    <td class="px-4 py-3.5"><code
+                        class="bg-slate-900 px-2 py-0.5 rounded font-outfit text-indigo-400">DRV-01</code></td>
+                    <td class="px-4 py-3.5">นายสมชาย นำทาง</td>
+                    <td class="px-4 py-3.5 text-slate-400">เข้าถึงได้เฉพาะหน้าคนขับจัดส่งบนมือถือ (<a href="driver.html" target="_blank" class="text-indigo-400 font-semibold hover:underline">🔗 ลิงก์เปิดหน้าคนขับ</a>)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="p-4 bg-amber-500/5 border border-amber-500/25 rounded-2xl flex gap-3 text-xs text-amber-300">
+              <span class="text-base">⚠️</span>
+              <div>
+                <span class="font-bold">หมายเหตุสำคัญเรื่องรหัสแอดมิน:</span> รหัสผ่าน `123456`
+                สำหรับแอดมินจะถูกบันทึกไว้อย่างปลอดภัยภายในระบบ Google Sheets
+                และไม่มีการเปิดเผยให้ผู้ใช้รายอื่นรับทราบบนหน้าแสดงผล
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: Google Sheets -->
+        <section id="google-sheets" class="space-y-6">
+          <div class="border-b border-slate-900 pb-4">
+            <h2 class="text-2xl font-extrabold font-outfit text-white tracking-tight">📊 1. การเตรียมโครงสร้าง Google
+              Sheets</h2>
+            <p class="text-slate-400 text-sm mt-1">แนวทางการตั้งชื่อชีทและหัวคอลัมน์ของฐานข้อมูลหลักหลังบ้าน</p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 glow-indigo space-y-6">
+            <p class="text-sm text-slate-300 leading-relaxed">
+              ในแผ่นงาน Google Sheets ของคุณ จะต้องประกอบไปด้วยแผ่นงาน (Tabs) จำนวนทั้งหมด <strong>5 ชีทหลัก</strong>
+              โดยสะกดชื่อชีทตามตัวพิมพ์ใหญ่-เล็ก และหัวคอลัมน์ในแถวที่ 1 ให้ถูกต้องดังนี้:
+            </p>
+
+            <div class="space-y-4">
+              <!-- Sheet 1 -->
+              <div class="p-4 bg-slate-950/60 rounded-2xl border border-slate-900">
+                <h4 class="text-xs font-bold text-white flex items-center gap-2">
+                  <span class="w-1.5 h-3 bg-indigo-500 rounded-full"></span>
+                  1. แผ่นงานชื่อ <span class="text-indigo-300 font-mono font-bold">Inventory</span> (ตารางสินค้าในคลัง)
+                </h4>
+                <div
+                  class="mt-2 text-xs font-mono text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                  A1: product_id | B1: product_name | C1: stock_qty | D1: reorder_point | E1: price | F1:
+                  warehouse_location
+                </div>
+              </div>
+
+              <!-- Sheet 2 -->
+              <div class="p-4 bg-slate-950/60 rounded-2xl border border-slate-900">
+                <h4 class="text-xs font-bold text-white flex items-center gap-2">
+                  <span class="w-1.5 h-3 bg-indigo-500 rounded-full"></span>
+                  2. แผ่นงานชื่อ <span class="text-indigo-300 font-mono font-bold">Orders</span>
+                  (คำสั่งซื้อและสถานะจัดส่ง)
+                </h4>
+                <div
+                  class="mt-2 text-xs font-mono text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                  A1: order_id | B1: order_date | C1: customer_name | D1: delivery_address | E1: product_id | F1:
+                  order_qty | G1: driver_id | H1: status | I1: last_location | J1: updated_at | K1: photo_url | L1:
+                  signature_url
+                </div>
+              </div>
+
+              <!-- Sheet 3 -->
+              <div class="p-4 bg-slate-950/60 rounded-2xl border border-slate-900">
+                <h4 class="text-xs font-bold text-white flex items-center gap-2">
+                  <span class="w-1.5 h-3 bg-indigo-500 rounded-full"></span>
+                  3. แผ่นงานชื่อ <span class="text-indigo-300 font-mono font-bold">Logistics</span> (คนขับและยานพาหนะ)
+                </h4>
+                <div
+                  class="mt-2 text-xs font-mono text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                  A1: driver_id | B1: driver_name | C1: vehicle_plate | D1: status
+                </div>
+              </div>
+
+              <!-- Sheet 4 -->
+              <div class="p-4 bg-slate-950/60 rounded-2xl border border-slate-900">
+                <h4 class="text-xs font-bold text-white flex items-center gap-2">
+                  <span class="w-1.5 h-3 bg-indigo-500 rounded-full"></span>
+                  4. แผ่นงานชื่อ <span class="text-indigo-300 font-mono font-bold">Users</span> (บัญชีผู้ใช้งานระบบ)
+                </h4>
+                <div
+                  class="mt-2 text-xs font-mono text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                  A1: user_id | B1: user_name | C1: role
+                </div>
+              </div>
+
+              <!-- Sheet 5 -->
+              <div class="p-4 bg-slate-950/60 rounded-2xl border border-slate-900">
+                <h4 class="text-xs font-bold text-white flex items-center gap-2">
+                  <span class="w-1.5 h-3 bg-indigo-500 rounded-full"></span>
+                  5. แผ่นงานชื่อ <span class="text-indigo-300 font-mono font-bold">Approvals</span>
+                  (ประวัติคำขอคลังสินค้า)
+                </h4>
+                <div
+                  class="mt-2 text-xs font-mono text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                  A1: request_id | B1: request_type | C1: product_id | D1: details | E1: requested_by | F1: status | G1:
+                  approver_id | H1: updated_at
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: Apps Script -->
+        <section id="apps-script" class="space-y-6">
+          <div class="border-b border-slate-900 pb-4">
+            <h2 class="text-2xl font-extrabold font-outfit text-white tracking-tight">⚙️ 2. ติดตั้ง Google Apps Script
+              (code.gs)</h2>
+            <p class="text-slate-400 text-sm mt-1">วิธีการวางโค้ดหลังบ้าน ตั้งค่าสิทธิ์เว็บแอป
+              และเผยแพร่เพื่อนำลิงก์มาใช้งาน</p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 glow-indigo space-y-6">
+            <div class="space-y-4">
+              <h3 class="text-sm font-bold text-white">🚀 ขั้นตอนการเปิดใช้งานและเขียนโค้ดหลังบ้าน</h3>
+              <ol class="list-decimal pl-5 text-xs text-slate-300 space-y-2">
+                <li>เปิดหน้า Google Sheets ของคุณที่เตรียมหัวตารางไว้แล้ว</li>
+                <li>ไปที่แถบเมนู <strong>ส่วนขยาย (Extensions)</strong> &gt; <strong>Apps Script</strong></li>
+                <li>เคลียร์โค้ดเริ่มต้นออกให้หมด</li>
+                <li>เปิดไฟล์ <a href="file:///Users/3designs/โตมงคล๑/Logistics Architecture Blueprint/code.gs"
+                    class="text-indigo-400 underline font-semibold">code.gs</a> คัดลอกเนื้อหาโค้ดทั้งหมดมาวางในตัวแก้ไข
+                  Apps Script</li>
+                <li>
+                  ค้นหาตัวแปร <code class="bg-slate-900 text-rose-400 px-1 rounded font-mono">SPREADSHEET_ID</code>
+                  บนไฟล์ Apps Script เพื่อใส่รหัสชีทของคุณ (หากต้องการแยกทำสำเนา)
+                  หรือปล่อยไว้หากเขียนสคริปต์แบบผูกติดกับแผ่นงานโดยตรง
+                </li>
+                <li>กดปุ่มบันทึกโครงการ (รูปแผ่นดิสก์ 💾)</li>
+              </ol>
+            </div>
+
+            <div class="space-y-4">
+              <h3 class="text-sm font-bold text-white">🌐 ขั้นตอนการเผยแพร่เว็บแอป (Deploy Web App)</h3>
+              <p class="text-xs text-slate-400">
+                เพื่อให้หน้าเว็บ HTML ทั้ง 5 หน้าดึงและส่งข้อมูลได้ คุณจำเป็นต้องตั้งสิทธิ์ Apps Script เป็น Web App
+                ตามนี้:
+              </p>
+
+              <div class="p-4 bg-slate-950/60 rounded-2xl border border-slate-900 space-y-3 text-xs">
+                <div class="flex items-center gap-3">
+                  <span
+                    class="bg-indigo-500/10 text-indigo-400 w-6 h-6 flex items-center justify-center rounded-full font-bold">1</span>
+                  <span>คลิกปุ่ม <strong>การทำให้ใช้งานได้ (Deploy)</strong> ด้านบนขวา &gt; เลือก
+                    <strong>การทำให้ใช้งานได้ใหม่ (New deployment)</strong></span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="bg-indigo-500/10 text-indigo-400 w-6 h-6 flex items-center justify-center rounded-full font-bold">2</span>
+                  <span>เลือกประเภทการ Deploy เป็น <strong>เว็บแอป (Web App)</strong>
+                    (โดยคลิกรูปฟันเฟืองตั้งค่าข้างซ้ายหากไม่แสดงตัวเลือก)</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="bg-indigo-500/10 text-indigo-400 w-6 h-6 flex items-center justify-center rounded-full font-bold">3</span>
+                  <div>
+                    <p>ตั้งค่าสิทธิ์ให้ตรงเป๊ะดังนี้:</p>
+                    <ul class="list-disc pl-5 mt-1 text-slate-400 space-y-1">
+                      <li><strong>เรียกใช้งานในฐานะ (Execute as):</strong> เลือก <span
+                          class="text-white font-semibold">ฉัน (Me - อีเมลผู้สร้าง)</span></li>
+                      <li><strong>ผู้มีสิทธิ์เข้าถึง (Who has access):</strong> เลือก <span
+                          class="text-indigo-300 font-semibold">ทุกคน (Anyone)</span></li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="bg-indigo-500/10 text-indigo-400 w-6 h-6 flex items-center justify-center rounded-full font-bold">4</span>
+                  <span>กดปุ่ม <strong>การทำให้ใช้งานได้ (Deploy)</strong> และกดยืนยันให้สิทธิ์เข้าถึง (Authorize)
+                    ในกล่องข้อความความปลอดภัยของ Google</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="bg-indigo-500/10 text-indigo-400 w-6 h-6 flex items-center justify-center rounded-full font-bold">5</span>
+                  <span>คัดลอก **URL เว็บแอป (Web App URL)** ที่ลงท้ายด้วย <code
+                      class="bg-slate-900 text-emerald-400 px-1 rounded font-mono">/exec</code> ไปใช้งาน</span>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="p-4 bg-emerald-500/5 border border-emerald-500/25 rounded-2xl flex gap-3 text-xs text-emerald-300">
+              <span class="text-base">💡</span>
+              <div>
+                <strong>คำแนะนำการสร้างข้อมูลจำลองรวดเร็ว:</strong> ใน Apps Script ให้กดเลือกฟังก์ชัน
+                <strong>`setupSampleData`</strong> ที่แถบตัวเลือกฟังก์ชันด้านบน แล้วกดปุ่ม <strong>"Run"</strong>
+                ระบบจะล้างข้อมูลและเขียนข้อมูลพนักงานและสินค้าตัวอย่างลงบน Sheets ของคุณให้พร้อมรันเว็บทดสอบได้ในทันที!
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: Line Notify -->
+        <section id="line-notify" class="space-y-6">
+          <div class="border-b border-slate-900 pb-4">
+            <h2 class="text-2xl font-extrabold font-outfit text-white tracking-tight">💬 3. การเชื่อม Line Notify
+              แจ้งเตือนคนขับรถ</h2>
+            <p class="text-slate-400 text-sm mt-1">วิธีการขอโทเค็นแจ้งเตือนและใส่รหัสเข้ากลุ่มระบบจัดส่ง</p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 glow-indigo space-y-4 text-xs text-slate-300">
+            <p class="text-sm">
+              เมื่อมีการจ่ายงานคนขับรถโดย Admin หรือการสร้างออเดอร์ตัดส่งทันที (Instant Ship)
+              โครงการหลังบ้านสามารถทำการยิงข้อมูลรายละเอียดออเดอร์และแผนที่ลิงก์ส่งมอบไปยังห้องแชทของกลุ่ม LINE
+              พนักงานขับรถโดยอัตโนมัติ:
+            </p>
+
+            <ol class="list-decimal pl-5 space-y-2 leading-relaxed">
+              <li>เปิดเบราว์เซอร์ไปที่ <a href="https://notify-bot.line.me/" target="_blank"
+                  class="text-indigo-400 underline font-semibold">LINE Notify Portal</a> และล็อกอินด้วยบัญชีไลน์ของคุณ
+              </li>
+              <li>ไปที่เมนูโปรไฟล์ของคุณ &gt; คลิก <strong>หน้าของฉัน (My Page)</strong></li>
+              <li>เลื่อนลงด้านล่างสุด คลิกปุ่ม <strong>ออกโทเค็น (Generate Token)</strong></li>
+              <li>กรอกชื่อบริการที่ต้องการแจ้งเตือน เช่น <code
+                  class="bg-slate-900 text-slate-100 px-1 rounded">โตมงคล จัดส่งสินค้า</code>
+                และเลือกกลุ่มแชทไลน์ที่คุณอยู่</li>
+              <li>คัดลอกรหัสโทเค็น (Access Token) ที่ยาวๆ เก็บไว้</li>
+              <li>เชิญบัญชี **"Line Notify"** เข้าร่วมกลุ่มแชทกลุ่มจัดส่งสินค้าดังกล่าวด้วย</li>
+              <li>
+                เปิดไฟล์ Apps Script หลังบ้าน เลื่อนหาตัวแปร <code
+                  class="bg-slate-900 text-rose-400 px-1 rounded font-mono">LINE_NOTIFY_TOKEN</code>
+                นำโทเค็นไปวางภายในเครื่องหมายคำพูดคู่ ตัวอย่าง:
+                <pre
+                  class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono text-[10px] text-slate-400 mt-2">const LINE_NOTIFY_TOKEN = "รหัสโทเค็นไลน์ของคุณที่ได้จาก LINE Notify";</pre>
+              </li>
+            </ol>
+
+            <div class="p-4 bg-slate-950/60 rounded-2xl border border-slate-900">
+              <span class="font-bold text-white">ตัวอย่างรูปแบบข้อมูลแจ้งเตือนไลน์คนขับ:</span>
+              <div
+                class="mt-2 p-3 bg-slate-900 border border-slate-800 rounded-xl font-mono text-[11px] text-slate-400 space-y-1">
+                <p class="text-emerald-400 font-bold">📢 มอบหมายงานคนขับรถใหม่!</p>
+                <p>📦 รหัสสั่งซื้อ: TMK-260530-9999</p>
+                <p>👤 ผู้รับปลายทาง: คุณมานี มีสุข (หนองคาย)</p>
+                <p>🚛 ทะเบียนขนส่ง: บก-1111 หนองคาย</p>
+                <p>🗺️ แผนที่พิกัด: https://maps.google.com/?q=...</p>
+                <p>📲 เปิดบันทึกเซ็นงาน: http://localhost:8000/driver.html</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: index.html -->
+        <section id="page-portal" class="space-y-6">
+          <div class="border-b border-slate-900 pb-4">
+            <h2 class="text-2xl font-extrabold font-outfit text-white tracking-tight">🚪 index.html (Portal Login
+              Gateway)</h2>
+            <p class="text-slate-400 text-sm mt-1">หน้ากากระบบเข้าใช้งานจุดลงทะเบียนยืนยันตัวตนสำหรับพนักงานทุกคน</p>
+          </div>
+
+            <div class="flex items-center gap-3 w-full">
+              <span class="px-2 py-1 bg-indigo-500/10 text-indigo-400 rounded-lg text-xs font-semibold">ไฟล์หลัก</span>
+              <a href="index.html" target="_blank"
+                class="text-sm font-semibold underline text-slate-200 hover:text-indigo-300">index.html</a>
+              <a href="index.html" target="_blank" class="ml-auto px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition-all shadow-md">🔗 เปิดหน้าเว็บจริง</a>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+              ทำหน้าที่เป็นประตูทางผ่านด่านรักษาความปลอดภัยของระบบ
+              โดยเมื่อระบบถูกเปิดใช้งานหน้าเว็บแรกจะตรวจสอบสิทธิ์เซสชันในเบราว์เซอร์ หากไม่มีข้อมูลจะบังคับแสดงฟอร์ม
+              Passcode ทันที เมื่อพนักงานหรือคนขับรถป้อนรหัส รหัสจะจับคู่กับฐานข้อมูล Sheets:
+            </p>
+
+            <div class="p-4 bg-slate-950/80 rounded-2xl border border-slate-900 space-y-2 text-xs">
+              <p class="font-bold text-white">🔄 กลไกการตรวจเช็คนำทางตามบทบาท (Routing Logic):</p>
+              <ul class="list-disc pl-5 text-slate-400 space-y-1">
+                <li>เมื่อตรวจสอบสิทธิ์เป็น <code class="bg-slate-900 text-indigo-400 px-1 rounded">Admin</code> &rarr;
+                  นำทางไปหน้า <a href="admin.html" class="text-slate-300 font-semibold underline">admin.html</a></li>
+                <li>เมื่อตรวจสอบสิทธิ์เป็น <code class="bg-slate-900 text-indigo-400 px-1 rounded">Warehouse</code>
+                  &rarr; นำทางไปหน้า <a href="warehouse.html"
+                    class="text-slate-300 font-semibold underline">warehouse.html</a></li>
+                <li>เมื่อตรวจสอบสิทธิ์เป็น <code class="bg-slate-900 text-indigo-400 px-1 rounded">Approver</code>
+                  &rarr; นำทางไปหน้า <a href="approver.html"
+                    class="text-slate-300 font-semibold underline">approver.html</a></li>
+                <li>เมื่อตรวจสอบสิทธิ์เป็น <code class="bg-slate-900 text-indigo-400 px-1 rounded">Driver</code> &rarr;
+                  บันทึกเซสชันลงแอปคนรถ และนำทางไปหน้า <a href="driver.html"
+                    class="text-slate-300 font-semibold underline">driver.html</a></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: admin.html -->
+        <section id="page-admin" class="space-y-6">
+          <div class="border-b border-slate-900 pb-4">
+            <h2 class="text-2xl font-extrabold font-outfit text-white tracking-tight">🛡️ admin.html
+              (ผู้ดูแลระบบหลังบ้าน)</h2>
+            <p class="text-slate-400 text-sm mt-1">แดชบอร์ดสรุปงานภาพรวมการเดินรถ คุมสต็อก และการควบคุมออเดอร์งาน</p>
+          </div>
+
+            <div class="flex items-center gap-3 w-full">
+              <span class="px-2 py-1 bg-indigo-500/10 text-indigo-400 rounded-lg text-xs font-semibold">ไฟล์ทำงาน</span>
+              <a href="admin.html" target="_blank"
+                class="text-sm font-semibold underline text-slate-200 font-mono hover:text-indigo-300">admin.html</a>
+              <a href="admin.html" target="_blank" class="ml-auto px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition-all shadow-md">🔗 เปิดหน้าเว็บจริง</a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 leading-relaxed">
+              <div class="space-y-2 text-slate-300">
+                <h4 class="font-bold text-white text-sm">💡 ฟังก์ชันหลักผู้บริหาร:</h4>
+                <ul class="list-disc pl-5 space-y-1">
+                  <li><strong>แดชบอร์ดภาพรวม:</strong> สถิติยอดออเดอร์ จำนวนพนักงานขับรถวิ่งงาน สินค้าขาดสต็อกจริง</li>
+                  <li><strong>สร้างออเดอร์ใหม่:</strong> แบบฟอร์มออกใบส่งสินค้าให้ลูกค้าเพื่อเริ่มหิ้วสินค้าไปส่ง</li>
+                  <li><strong>จัดรถจ่ายงาน:</strong> จับคู่คนจัดส่ง (Driver) ที่ว่างงานเข้ากับรหัสสั่งซื้อที่ยังค้างเบิก
+                    เพื่อให้รถขนของออกจากคลัง</li>
+                  <li><strong>เพิ่มพนักงาน:</strong> เพิ่มสิทธิ์พนักงานลงฐานข้อมูล (กำหนดชื่อ-รหัส-สิทธิ์)
+                    ปล่อยเลขทะเบียนรถ</li>
+                </ul>
+              </div>
+              <div class="p-4 bg-slate-950/60 rounded-2xl border border-slate-900 space-y-2">
+                <span class="text-rose-400 font-semibold block">🔒 ระบบป้องกันสิทธิ์ (Admin Guard):</span>
+                <p class="text-slate-400">
+                  ไฟล์นี้จะทำการดักเช็คสิทธิ์ <code class="bg-slate-900 text-rose-400 px-1 rounded">Admin</code>
+                  ตั้งแต่บรรทัดแรกสุดของหน้าเว็บทันที หากไม่เข้าเกณฑ์ระบบจะขึ้นการเตือนและเด้งกลับหน้า Login
+                  เพื่อป้องกันความลับของผู้ดูแลระบบ
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: warehouse.html -->
+        <section id="page-warehouse" class="space-y-6">
+          <div class="border-b border-slate-900 pb-4">
+            <h2 class="text-2xl font-extrabold font-outfit text-white tracking-tight">📦 warehouse.html (ฝ่ายคลังสินค้า
+              WMS Workspace)</h2>
+            <p class="text-slate-400 text-sm mt-1">ระบบงานหลังคลังตัดคิว จัดเตรียมของ และส่งเสนอรายการสินค้า</p>
+          </div>
+
+            <div class="flex items-center gap-3 w-full">
+              <span class="px-2 py-1 bg-indigo-500/10 text-indigo-400 rounded-lg text-xs font-semibold">ไฟล์ทำงาน</span>
+              <a href="warehouse.html" target="_blank"
+                class="text-sm font-semibold underline text-slate-200 font-mono hover:text-indigo-300">warehouse.html</a>
+              <a href="warehouse.html" target="_blank" class="ml-auto px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition-all shadow-md">🔗 เปิดหน้าเว็บจริง</a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 leading-relaxed">
+              <div class="space-y-2 text-slate-300">
+                <h4 class="font-bold text-white text-sm">💡 ฟังก์ชันและวิธีกรอกใช้งาน:</h4>
+                <ul class="list-disc pl-5 space-y-1">
+                  <li>
+                    <strong>คิวเบิกสินค้า (Packing Queue):</strong> แสดงงานออเดอร์ที่สั่งเข้ามา
+                    <br><span class="text-indigo-400 font-semibold">&rarr; วิธีทำ:</span> กด <strong>"📦
+                      จัดของ"</strong> เมื่อเริ่มหยิบ และเมื่อพร้อมส่งกด <strong>"⚡ สแกนตัดสต็อก"</strong>
+                    เพื่อลดยอดสต็อกสินค้าลงทันที
+                  </li>
+                  <li>
+                    <strong>แบบฟอร์มคลังสินค้าจัดส่งเอง (Warehouse Direct):</strong> ออกออเดอร์ที่หน้างานคลัง มี 2 โหมด:
+                    <ul class="list-circle pl-5 mt-1 space-y-0.5 text-slate-400">
+                      <li><em>Standard Queue:</em> บันทึกเข้าคิวรอคนขับตามปกติ</li>
+                      <li><em>Instant Ship:</em> หักสต็อกคลังออกทันทีและส่งรถวิ่งจัดส่งโดยด่วน</li>
+                    </ul>
+                  </li>
+                  <li><strong>สแกนจำลองคีย์บาร์โค้ด:</strong> พิมพ์เลือกสินค้าและจำนวนเพื่อตัดลดสต็อกแบบรวดเร็ว</li>
+                  <li>
+                    <strong>เสนอสินค้า:</strong> ยื่นเสนอรายการสินค้าใหม่ (Add) หรือแก้สต็อก (Edit) และส่งคำขอแจ้งลบ
+                    (Delete) ไปหาฝ่ายอนุมัติ
+                  </li>
+                </ul>
+              </div>
+              <div class="space-y-4">
+                <div class="p-4 bg-slate-950/60 rounded-2xl border border-slate-900">
+                  <span class="text-indigo-400 font-semibold block">🔒 ระบบป้องกันสิทธิ์ (Warehouse Guard):</span>
+                  <p class="text-slate-400 mt-1">
+                    อนุญาตให้สิทธิ์ <code
+                      class="bg-slate-900 text-indigo-300 px-1.5 py-0.5 rounded font-mono">Warehouse</code>, <code
+                      class="bg-slate-900 text-indigo-300 px-1.5 py-0.5 rounded font-mono">Admin</code> และ <code
+                      class="bg-slate-900 text-indigo-300 px-1.5 py-0.5 rounded font-mono">Approver</code>
+                    เปิดดูข้อมูลได้เท่านั้น
+                  </p>
+                </div>
+                <div class="p-4 bg-amber-500/5 border border-amber-500/25 rounded-2xl text-amber-300 leading-relaxed">
+                  <strong>⚠️ จุดห้ามลืม:</strong>
+                  การปรับสต็อกโดยตรงในหน้าคลังสินค้าจะต้องทำการยื่นคำขอและผ่านการยินยอมจากหน้าจออนุมัติก่อนเสมอ
+                  เพื่อกันข้อผิดพลาดเรื่องจำนวนยอดคงเหลือ
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: approver.html -->
+        <section id="page-approver" class="space-y-6">
+          <div class="border-b border-slate-900 pb-4">
+            <h2 class="text-2xl font-extrabold font-outfit text-white tracking-tight">⚖️ approver.html (ฝ่ายอนุมัติ
+              Approver Workspace)</h2>
+            <p class="text-slate-400 text-sm mt-1">หน้าจอตรวจสอบคำขอปรับเปลี่ยนโครงสร้างคลังสินค้าแบบเรียลไทม์</p>
+          </div>
+
+            <div class="flex items-center gap-3 w-full">
+              <span class="px-2 py-1 bg-indigo-500/10 text-indigo-400 rounded-lg text-xs font-semibold">ไฟล์ทำงาน</span>
+              <a href="approver.html" target="_blank"
+                class="text-sm font-semibold underline text-slate-200 font-mono hover:text-indigo-300">approver.html</a>
+              <a href="approver.html" target="_blank" class="ml-auto px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition-all shadow-md">🔗 เปิดหน้าเว็บจริง</a>
+            </div>
+
+            <p class="text-slate-300 leading-relaxed">
+              สร้างขึ้นสำหรับผู้บริหารระดับควบคุมคลังหรือหัวหน้าฝ่ายบัญชีสต็อก เพื่อความโปร่งใสในข้อมูลของโกดัง
+              โดยจะดักจับและแสดงประวัติและคำขอที่มีการยื่นเข้ามาจากพนักงานคลังสินค้าอย่างละเอียด:
+            </p>
+
+            <div class="bg-slate-950/80 rounded-2xl p-5 border border-slate-900 space-y-3">
+              <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">ขั้นตอนการอนุมัติคำขอ:</h4>
+              <ol class="list-decimal pl-5 space-y-2 text-slate-300">
+                <li>เมื่อมีพนักงานคลังยื่นคำขอเพิ่ม/แก้ไข/ลบสินค้าเข้ามา รายการจะแสดงขึ้นที่แถวตารางเป็นสถานะ
+                  <strong>"รออนุมัติ"</strong></li>
+                <li>ผู้อนุมัติอ่านตรวจสอบ รหัสสินค้า ชื่อ จำนวนสต็อก ราคา และโซนจัดเก็บอย่างถี่ถ้วน</li>
+                <li>
+                  ตัดสินใจกดปุ่ม:
+                  <ul class="list-disc pl-5 mt-1 space-y-1 text-slate-400">
+                    <li><span class="text-emerald-400 font-bold">👍 อนุมัติ:</span> บันทึกคำขอนั้นลงชีท `Inventory`
+                      ทันที และอัปเดตสต็อกจริง</li>
+                    <li><span class="text-rose-400 font-bold">👎 ปฏิเสธ:</span> ยกเลิกคำขอนั้นและไม่เปลี่ยนข้อมูลใดๆ
+                      ในชีทคลังสินค้า</li>
+                  </ul>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: driver.html -->
+        <section id="page-driver" class="space-y-6">
+          <div class="border-b border-slate-900 pb-4">
+            <h2 class="text-2xl font-extrabold font-outfit text-white tracking-tight">🚚 driver.html (พนักงานขับรถขนส่ง
+              Mobile Web App)</h2>
+            <p class="text-slate-400 text-sm mt-1">เครื่องมืออำนวยความสะดวกในการนำทาง จัดส่งของ
+              และเซ็นชื่อยืนยันบนมือถือ</p>
+          </div>
+
+            <div class="flex items-center gap-3 w-full">
+              <span class="px-2 py-1 bg-indigo-500/10 text-indigo-400 rounded-lg text-xs font-semibold">ไฟล์ทำงาน</span>
+              <a href="driver.html" target="_blank"
+                class="text-sm font-semibold underline text-slate-200 font-mono hover:text-indigo-300">driver.html</a>
+              <a href="driver.html" target="_blank" class="ml-auto px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition-all shadow-md">🔗 เปิดหน้าเว็บจริง</a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 leading-relaxed">
+              <div class="space-y-3 text-slate-300">
+                <h4 class="font-bold text-white text-sm">📲 วิธีใช้งานของคนขับรถจัดส่งสินค้า:</h4>
+                <ol class="list-decimal pl-5 space-y-2">
+                  <li>
+                    <strong>ลงชื่อเข้าวิ่งรถ:</strong>
+                    <br>กรอกรหัสพนักงานคนขับ (เช่น <code class="bg-slate-900 px-1 text-indigo-400">DRV-01</code>)
+                    เพื่อเชื่อมต่อข้อมูลงาน
+                  </li>
+                  <li>
+                    <strong>นำทางวิ่งรถ:</strong>
+                    <br>ดูข้อมูลที่อยู่จัดส่งของลูกค้า แล้วกดปุ่ม <strong>"📍 นำทางไปยัง Google Maps"</strong> เพื่อเปิด
+                    GPS เดินทาง
+                  </li>
+                  <li>
+                    <strong>ยืนยันลายเซ็นรับของ:</strong>
+                    <br>เมื่อสินค้าไปถึงมือผู้รับ ให้ลูกค้านำนิ้วเซ็นลงชื่อลงในกล่องสีดำ Canvas ที่หน้าเว็บ
+                  </li>
+                  <li>
+                    <strong>ถ่ายรูป (ถ้ามี) และอัปเดต:</strong>
+                    <br>กรอกสถานะเป็น Delivered ใส่รูปภาพส่งของ แล้วกดส่งรายงานพิกัด GPS เพื่อจบภารกิจ
+                  </li>
+                </ol>
+              </div>
+
+              <div class="space-y-4">
+                <div class="p-4 bg-slate-950/60 rounded-2xl border border-slate-900 space-y-2">
+                  <span class="text-indigo-400 font-semibold block">✍️ กลไกการอัปโหลดไฟล์ลายเซ็นดิจิทัล:</span>
+                  <p class="text-slate-400">
+                    เมื่อพนักงานขับรถกดส่งงาน สคริปต์หลังบ้าน Apps Script จะแปลงลายเซ็น Canvas (Base64)
+                    ไปบันทึกเป็นรูปภาพ `.png` เก็บไว้ที่ Google Drive โฟลเดอร์ชื่อ <strong>"Toomongkol
+                      Signatures"</strong> ใน Drive ของคุณโดยอัตโนมัติ พร้อมอัปเดตลิงก์รูปถ่ายนั้นกลับไปเขียนที่ชีท
+                    `Orders` คอลัมน์ `signature_url` ทันที
+                  </p>
+                </div>
+
+                <div class="p-4 bg-rose-500/5 border border-rose-500/25 rounded-2xl text-rose-300">
+                  <strong>🚨 ข้อควรระวัง:</strong> อุปกรณ์มือถือของคนขับรถจะต้องเปิดอนุญาตสิทธิ์ตรวจจับตำแหน่ง
+                  (Geolocation/GPS) ให้กับเว็บเบราว์เซอร์ เพื่อให้พิกัดส่งเข้าฐานข้อมูลได้อย่างแม่นยำ
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: Developer Reference -->
+        <section id="developer-ref" class="space-y-6">
+          <div class="border-b border-slate-900 pb-4">
+            <h2 class="text-2xl font-extrabold font-outfit text-white tracking-tight">💻 อ้างอิงคำสั่ง API
+              และพัฒนาต่อยอด</h2>
+            <p class="text-slate-400 text-sm mt-1">ข้อมูลเชิงเทคนิคสำหรับนักพัฒนาในส่วน API Actions ของ Apps Script Web
+              App</p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 glow-indigo space-y-6 text-xs leading-relaxed text-slate-300">
+            <p>
+              สคริปต์หลังบ้าน `code.gs` จะรับคำขอผ่าน HTTP POST และ GET โดยมี Actions ที่ใช้ทำงานร่วมกันดังต่อไปนี้:
+            </p>
+
+            <div class="space-y-4 font-mono">
+
+              <!-- GET Action -->
+              <div class="p-4 bg-slate-950/60 rounded-2xl border border-slate-900 space-y-2">
+                <p class="text-emerald-400 font-bold uppercase text-xs">[GET] action=getDashboardData</p>
+                <p class="text-slate-400 text-[11px]">ดึงข้อมูลสรุปแดชบอร์ดภาพรวม ประกอบด้วย อาร์เรย์ของ inventory,
+                  orders, logistics, users, และ approvals</p>
+              </div>
+
+              <!-- POST Actions -->
+              <div class="p-4 bg-slate-950/60 rounded-2xl border border-slate-900 space-y-3">
+                <p class="text-indigo-400 font-bold uppercase text-xs">[POST] Actions (คำขอส่งผ่าน JSON Payload)</p>
+
+                <ul class="space-y-3 divide-y divide-slate-900">
+                  <li class="pt-2">
+                    <span class="text-white font-bold">1. action: "createOrder"</span>
+                    <p class="text-slate-400 text-[11px] mt-1">ใช้บันทึกสร้างคำสั่งซื้อใบใหม่ หากระบุ instant_ship: true
+                      ระบบจะไปตัดสต็อกสินค้าใน Inventory ทันทีและปล่อยเป็นสถานะ Shipping</p>
+                  </li>
+                  <li class="pt-3">
+                    <span class="text-white font-bold">2. action: "updateOrderStatus"</span>
+                    <p class="text-slate-400 text-[11px] mt-1">ใช้เปลี่ยนแปลงสถานะออเดอร์ เช่น Pending &rarr; Packing
+                      &rarr; Shipping &rarr; Delivered และเก็บพิกัด lat, lng และอัปโหลดไฟล์เซ็นชื่อขึ้น Drive</p>
+                  </li>
+                  <li class="pt-3">
+                    <span class="text-white font-bold">3. action: "updateStock"</span>
+                    <p class="text-slate-400 text-[11px] mt-1">ตัดสต็อกสินค้าด้วยรหัส Product ID และจำนวนชิ้นเรียลไทม์
+                    </p>
+                  </li>
+                  <li class="pt-3">
+                    <span class="text-white font-bold">4. action: "createApprovalRequest"</span>
+                    <p class="text-slate-400 text-[11px] mt-1">ยื่นคำขอเสนอคลังสินค้า (Add Product / Edit Product /
+                      Delete Product) เพื่อเข้าสู่แถวคิวพิจารณาของผู้อนุมัติ</p>
+                  </li>
+                  <li class="pt-3">
+                    <span class="text-white font-bold">5. action: "respondToApprovalRequest"</span>
+                    <p class="text-slate-400 text-[11px] mt-1">รับผลการอนุมัติ (Approved / Rejected)
+                      และบันทึกคำสั่งเปลี่ยนลงฐานข้อมูลหลักตามที่ตกลง</p>
+                  </li>
+                  <li class="pt-3">
+                    <span class="text-white font-bold">6. action: "createUser"</span>
+                    <p class="text-slate-400 text-[11px] mt-1">เพิ่มพนักงานและทะเบียนรถเข้าระบบชีทหลังบ้าน</p>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: Troubleshooting -->
+        <section id="troubleshooting" class="space-y-6">
+          <div class="border-b border-slate-900 pb-4">
+            <h2 class="text-2xl font-extrabold font-outfit text-white tracking-tight">🔧
+              การวิเคราะห์และแก้ไขปัญหาขัดข้อง</h2>
+            <p class="text-slate-400 text-sm mt-1">แนวทางการแก้ไขเมื่อระบบเกิดข้อผิดพลาดในการโหลด ซิงค์ข้อมูล
+              หรือระบุพิกัด</p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 glow-indigo space-y-4 text-xs text-slate-300">
+            <div class="divide-y divide-slate-800 space-y-4">
+
+              <!-- Issue 1 -->
+              <div class="space-y-1.5">
+                <h4 class="font-bold text-white text-sm">❌ อาการ: หน้าจอขึ้นแจ้งเตือน "เชื่อมต่อล้มเหลว (Network Error)"
+                  ตอนเปิดเว็บครั้งแรก</h4>
+                <p class="text-slate-400">
+                  <span class="text-indigo-400 font-bold">&rarr; สาเหตุและวิธีแก้:</span>
+                  ตัวแปร `API_ENDPOINT` ในไฟล์ HTML ของคุณระบุไม่ถูกต้อง หรือยังไม่ได้วาง URL ของ Google Apps Script
+                  ที่ลงท้ายด้วย `/exec` ให้เปิดไฟล์ HTML ทั้งหมดแล้วเข้าไปแก้ไขตัวแปรนี้ให้ตรงกับ URL
+                  ล่าสุดที่เพิ่งทำการ Deploy จากโครงการสคริปต์
+                </p>
+              </div>
+
+              <!-- Issue 2 -->
+              <div class="pt-4 space-y-1.5">
+                <h4 class="font-bold text-white text-sm">❌ อาการ: เปลี่ยนแปลงสิทธิ์พนักงานหรือเพิ่มสินค้าแล้วในชีท
+                  แต่หน้าเว็บไม่อัปเดตข้อมูล</h4>
+                <p class="text-slate-400">
+                  <span class="text-indigo-400 font-bold">&rarr; สาเหตุและวิธีแก้:</span>
+                  เมื่อคุณแก้ไขข้อมูลแผ่นงานโดยตรงผ่าน Google Sheets ข้อมูลในหน้าเว็บจะไม่แสดงการเปลี่ยนแปลงแบบทันที
+                  ให้กดปุ่ม <strong>"รีเฟรช 🔄"</strong> ที่แถบ Header
+                  ด้านบนขวาเพื่อทำการสั่งให้หน้าเว็บโหลดดึงข้อมูลแดชบอร์ดซิงค์ใหม่
+                </p>
+              </div>
+
+              <!-- Issue 3 -->
+              <div class="pt-4 space-y-1.5">
+                <h4 class="font-bold text-white text-sm">❌ อาการ: พนักงานขับรถกดส่งมอบสินค้าไม่ได้
+                  หรือมีข้อความเตือนเรื่อง Geolocation / GPS</h4>
+                <p class="text-slate-400">
+                  <span class="text-indigo-400 font-bold">&rarr; สาเหตุและวิธีแก้:</span>
+                  อุปกรณ์มือถือของคนขับไม่เปิดการอนุญาตการดึงข้อมูลตำแหน่งให้กับแอปพลิเคชัน
+                  ให้เช็คการตั้งค่าสิทธิ์ในตัวเครื่องและเว็บเบราว์เซอร์ (เช่น Google Chrome หรือ Safari)
+                  ให้กดยินยอมแชร์พิกัดสถานที่
+                </p>
+              </div>
+
+              <!-- Issue 4 -->
+              <div class="pt-4 space-y-1.5">
+                <h4 class="font-bold text-white text-sm">❌ อาการ: กดอนุมัติงานแล้วไม่เปลี่ยน
+                  หรือไม่พบลายเซ็นรูปภาพอัปโหลดเข้าสู่ Google Drive</h4>
+                <p class="text-slate-400">
+                  <span class="text-indigo-400 font-bold">&rarr; สาเหตุและวิธีแก้:</span>
+                  เกิดจากบัญชี Google ที่ใช้ Deploy สิทธิ์ Web App ไม่มีสิทธิ์เข้าแก้ไขโฟลเดอร์ใน Drive
+                  ให้ตรวจสอบว่ามีการล็อกอินในบราวเซอร์ด้วยหลายเมลร่วมกันหรือไม่
+                  แนะนำให้ทำความสะอาดแคชหรือเปิดเว็บบนโหมดหน้าต่างส่วนตัว (Incognito) ในการ Deploy สิทธิ์ใหม่
+                </p>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <script>
+    // JS for sidebar active link styling on scrolling or click
+    const menuLinks = document.querySelectorAll('.menu-link');
+
+    menuLinks.forEach(link => {
+      link.addEventListener('click', function (e) {
+        menuLinks.forEach(item => item.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // Auto highlight menu item depending on viewport position (IntersectionObserver)
+    const sections = document.querySelectorAll('section');
+    const options = {
+      root: null,
+      threshold: 0.3,
+      rootMargin: "0px"
+    };
+
+    const observer = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          menuLinks.forEach(link => {
+            if (link.getAttribute('href') === `#${id}`) {
+              link.classList.add('active');
+            } else {
+              link.classList.remove('active');
+            }
+          });
+        }
+      });
+    }, options);
+
+    sections.forEach(section => observer.observe(section));
+  </script>
+</body>
+
+</html>

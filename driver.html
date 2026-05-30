@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบขนส่งคนรถ - บริษัท โตมงคล จำกัด</title>
+  <!-- Google Fonts: Outfit for numbers/headings, Inter for Thai text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .font-outfit {
+      font-family: 'Outfit', sans-serif;
+    }
+    .glow-indigo {
+      box-shadow: 0 0 50px -10px rgba(99, 102, 241, 0.15);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(51, 65, 85, 0.4);
+      backdrop-filter: blur(16px);
+    }
+    canvas {
+      touch-action: none; /* ป้องกันการเลื่อนหน้าจอขณะลากเส้นเซ็น */
+    }
+  </style>
+</head>
+<body class="min-h-full bg-slate-950 text-slate-100 flex flex-col justify-between overflow-x-hidden antialiased">
+
+  <!-- Background decorative light blobs -->
+  <div class="absolute top-[-10%] left-[-10%] w-[60%] h-[40%] rounded-full bg-indigo-900/10 blur-[150px] pointer-events-none"></div>
+  <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-violet-900/10 blur-[150px] pointer-events-none"></div>
+
+  <!-- 1. DRIVER LOGIN WORKSPACE -->
+  <div id="login-workspace" class="w-full max-w-md mx-auto my-auto px-4 py-8 relative z-10 flex flex-col justify-center animate-fade-in">
+    <div class="text-center mb-8">
+      <div class="inline-flex p-3 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 mb-4 shadow-inner">
+        <!-- SVG Truck Icon -->
+        <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.129-1.125v-3.02M14.25 18.75A8.967 8.967 0 0 1 12 18a8.967 8.967 0 0 1-2.25.75M12 10.5V18m-6-7.5h6m3 0h3M3.75 6h16.5M4.5 9h15" />
+        </svg>
+      </div>
+      <h1 class="text-2xl font-outfit font-extrabold bg-gradient-to-r from-white via-slate-100 to-indigo-300 bg-clip-text text-transparent">
+        TOOMONGKOL LOGISTICS
+      </h1>
+      <p class="text-xs text-slate-400 mt-2 font-medium tracking-wide">
+        ระบบคนขับรถจัดส่งสินค้าและส่งมอบออเดอร์ (หนองคาย)
+      </p>
+    </div>
+
+    <main class="bg-slate-900/60 border border-slate-800/80 rounded-3xl p-6 glow-indigo backdrop-blur-xl shadow-2xl relative overflow-hidden transition-all duration-300">
+      <form onsubmit="handleDriverLogin(event)" class="space-y-5">
+        <div>
+          <label for="login-passcode" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+            รหัสประจำตัวพนักงานจัดส่ง (Driver ID)
+          </label>
+          <input 
+            type="text" 
+            id="login-passcode" 
+            required
+            placeholder="กรอกรหัสคนขับ เช่น DRV-01..." 
+            class="w-full px-4 py-3.5 bg-slate-950/80 border border-slate-800 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 text-base font-semibold placeholder:text-slate-600 transition-all duration-200"
+          >
+        </div>
+        
+        <button 
+          type="submit" 
+          class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-indigo-900/30 transition-all duration-300 text-base flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+        >
+          ลงชื่อเริ่มวิ่งรถจัดส่ง
+        </button>
+      </form>
+
+      <div id="login-error" class="mt-4 text-center text-xs text-rose-400 font-semibold hidden bg-rose-950/30 border border-rose-900/50 p-2.5 rounded-xl">
+        ❌ ไม่พบรหัสพนักงานขับรถขนส่ง หรือรหัสไม่ถูกต้อง
+      </div>
+    </main>
+  </div>
+
+  <!-- 2. DRIVER STANDALONE WORKSPACE -->
+  <div id="app-workspace" class="w-full max-w-lg mx-auto px-4 py-6 relative z-10 flex-grow flex flex-col hidden">
+    
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-4 mb-6 border-b border-slate-900 pb-4">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 rounded-xl bg-indigo-600/10 border border-indigo-500/20 shadow-inner">
+          <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm7.5 1.5a9.75 9.75 0 1 1-19.5 0 9.75 9.75 0 0 1 19.5 0Z" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-sm font-extrabold tracking-tight font-outfit text-white" id="driverProfileName">
+            คนขับรถ
+          </h2>
+          <p class="text-[10px] text-indigo-400 font-medium font-outfit" id="driverVehiclePlate">
+            ทะเบียนรถ
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="handleLogout()" class="text-[10px] bg-rose-950/30 border border-rose-900/40 text-rose-400 hover:text-rose-300 px-3 py-1.5 rounded-xl font-medium cursor-pointer transition-colors">
+          ✕ ออก
+        </button>
+        <button onclick="fetchDriverDashboardData()" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-indigo-400 transition-all cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1 1 21.21 8H17m-6 4v5h.582m-15.356-2A8.001 8.001 0 1 1 3.21 16H7"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sync status & stats bar -->
+    <div class="flex items-center justify-between mb-6 bg-slate-900/50 border border-slate-900 p-3 rounded-2xl">
+      <span id="syncStatus" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        พร้อมเชื่อมต่อ
+      </span>
+      
+      <div class="flex gap-3 text-xs font-outfit">
+        <div class="text-right">
+          <span class="text-[9px] text-slate-500 block uppercase">งานค้างส่ง</span>
+          <span class="font-bold text-amber-400" id="stat-pending">0</span>
+        </div>
+        <div class="text-slate-800">|</div>
+        <div class="text-right">
+          <span class="text-[9px] text-slate-500 block uppercase">ส่งสำเร็จ</span>
+          <span class="font-bold text-emerald-400" id="stat-delivered">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active view workspace (Deliveries cards) -->
+    <div class="flex-grow space-y-4" id="driver-orders-list">
+      <!-- Dynamic Order cards will be generated here -->
+      <div class="glass-card rounded-2xl p-8 text-center text-slate-500 animate-pulse">
+        กำลังประมวลผลดึงคิวจัดส่งของคุณ...
+      </div>
+    </div>
+
+    <!-- App Instructions / Notes -->
+    <div class="mt-8 text-center text-[10px] text-slate-500 flex items-center justify-center gap-1 relative z-10">
+      <svg class="w-3.5 h-3.5 text-indigo-500/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3Z"></path>
+      </svg>
+      เปิด GPS เพื่อระบุพิกัดส่งของให้ถูกต้อง
+    </div>
+
+  </div>
+
+  <!-- Footer Branding -->
+  <footer class="py-4 text-center text-[9px] text-slate-600 border-t border-slate-900/60 relative z-10 mt-6">
+    &copy; 2026 บริษัท โตมงคล จำกัด (หนองคาย) • ระบบพนักงานจัดส่งอัจฉริยะ (Logistics App)
+  </footer>
+
+  <script>
+    // ดึง URL Web App ของคุณหลังการ Deploy บน Google Apps Script
+    const API_ENDPOINT = "https://script.google.com/macros/s/AKfycbxoMyYRU8U25ELhLQOgieHDbEFchYiQ17jAnUoDbpOW6-3uiwbGsUXFrFKki9i_TRL9bg/exec";
+
+    let appState = {
+      inventory: [],
+      orders: [],
+      logistics: [],
+      users: []
+    };
+
+    let currentDriver = null; // บัญชีคนขับปัจจุบัน
+    
+    // ตัวแปรลายเซ็นสำหรับใช้งาน
+    let isDrawing = false;
+    let canvasMap = {};
+
+    window.onload = function() {
+      // ดึงข้อมูลภาพรวมเพื่อโหลดตรวจสอบข้อมูล
+      fetchDriverDashboardData(true);
+    };
+
+    function checkDriverLoginSession() {
+      const savedDriver = localStorage.getItem("tmk_driver_user");
+      if (savedDriver) {
+        currentDriver = JSON.parse(savedDriver);
+        showDriverWorkspace();
+      } else {
+        showDriverLoginScreen();
+      }
+    }
+
+    function showDriverLoginScreen() {
+      document.getElementById('login-workspace').classList.remove('hidden');
+      document.getElementById('app-workspace').classList.add('hidden');
+    }
+
+    function showDriverWorkspace() {
+      document.getElementById('login-workspace').classList.add('hidden');
+      document.getElementById('app-workspace').classList.remove('hidden');
+      
+      // อัปเดตข้อมูลบน Profile bar
+      document.getElementById('driverProfileName').innerText = currentDriver.driver_name;
+      document.getElementById('driverVehiclePlate').innerText = "ทะเบียน: " + currentDriver.vehicle_plate + " • รหัส: " + currentDriver.driver_id;
+      
+      renderDriverOrders();
+    }
+
+    function handleDriverLogin(e) {
+      e.preventDefault();
+      const passcode = document.getElementById('login-passcode').value.trim();
+      const errorDiv = document.getElementById('login-error');
+      errorDiv.classList.add('hidden');
+
+      if (!passcode) return;
+
+      // ค้นหาคนรถในตาราง Logistics 
+      let foundDriver = appState.logistics.find(d => String(d.driver_id).trim() === passcode);
+      if (foundDriver) {
+        currentDriver = {
+          driver_id: String(foundDriver.driver_id).trim(),
+          driver_name: foundDriver.driver_name,
+          vehicle_plate: foundDriver.vehicle_plate
+        };
+        localStorage.setItem("tmk_driver_user", JSON.stringify(currentDriver));
+        showDriverWorkspace();
+      } else {
+        errorDiv.classList.remove('hidden');
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem("tmk_driver_user");
+      currentDriver = null;
+      window.location.reload();
+    }
+
+    function fetchDriverDashboardData(checkSession = false) {
+      const syncStatus = document.getElementById('syncStatus');
+      syncStatus.innerText = "🔄 กำลังซิงค์ข้อมูล...";
+      syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+
+      fetch(`${API_ENDPOINT}?action=getDashboardData`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "success") {
+            appState.inventory = data.inventory || [];
+            appState.orders = data.orders || [];
+            appState.logistics = data.logistics || [];
+            appState.users = data.users || [];
+
+            syncStatus.innerText = "✅ ซิงค์เสร็จสิ้น";
+            syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+            
+            if (checkSession) {
+              checkDriverLoginSession();
+            } else if (currentDriver) {
+              renderDriverOrders();
+            }
+          } else {
+            showError("ล้มเหลว: " + data.message);
+          }
+        })
+        .catch(err => {
+          showError("การเชื่อมต่อเซิร์ฟเวอร์ล้มเหลว: " + err.message);
+        });
+    }
+
+    function showError(msg) {
+      const syncStatus = document.getElementById('syncStatus');
+      syncStatus.innerText = "❌ เชื่อมต่อล้มเหลว";
+      syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20";
+      alert(msg);
+    }
+
+    function renderDriverOrders() {
+      const listContainer = document.getElementById('driver-orders-list');
+      listContainer.innerHTML = '';
+
+      if (!currentDriver) return;
+
+      // กรองออเดอร์ของคนรถคนนี้
+      const myOrders = appState.orders.filter(order => order.driver_id === currentDriver.driver_id);
+      
+      // หาจำนวนสถิติ
+      const pendingCount = myOrders.filter(o => o.status === 'Shipping' || o.status === 'Packing').length;
+      const deliveredCount = myOrders.filter(o => o.status === 'Delivered').length;
+      
+      document.getElementById('stat-pending').innerText = pendingCount;
+      document.getElementById('stat-delivered').innerText = deliveredCount;
+
+      if (myOrders.length === 0) {
+        listContainer.innerHTML = `
+          <div class="glass-card rounded-2xl p-8 text-center text-slate-500 animate-fade-in">
+            🎉 ยังไม่มีใบจัดส่งที่แอดมินส่งมาให้คุณในขณะนี้
+          </div>`;
+        return;
+      }
+
+      // เรียงให้ใบที่ต้องส่งอยู่ด้านบน
+      myOrders.sort((a, b) => {
+        if (a.status !== 'Delivered' && b.status === 'Delivered') return -1;
+        if (a.status === 'Delivered' && b.status !== 'Delivered') return 1;
+        return 0;
+      });
+
+      myOrders.forEach(order => {
+        const product = appState.inventory.find(p => p.product_id === order.product_id);
+        const prodName = product ? product.product_name : 'สินค้าเกษตรทั่วไป';
+        
+        let statusBadge = '';
+        let actionArea = '';
+
+        if (order.status === 'Shipping') {
+          statusBadge = '<span class="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2.5 py-0.5 rounded-full font-bold">🚛 กำลังส่ง</span>';
+          
+          actionArea = `
+            <div class="pt-4 border-t border-slate-900 space-y-4">
+              <div class="flex flex-col gap-3">
+                <!-- Dropdown -->
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-400 mb-1">ยืนยันสถานะจัดส่ง</label>
+                  <select id="status-${order.order_id}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-300">
+                    <option value="Shipping" selected>🚛 กำลังจัดส่ง (In Transit)</option>
+                    <option value="Delivered">✅ ส่งเรียบร้อยแล้ว (Delivered)</option>
+                  </select>
+                </div>
+                
+                <!-- Mock Photo URL -->
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-400 mb-1">ลิงก์ภาพถ่ายหลักฐานส่งของ (จำลอง)</label>
+                  <input type="text" id="photo-${order.order_id}" placeholder="ป้อนที่อยู่ลิงก์รูปถ่าย เช่น https://picsum.photos/400" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none text-slate-300">
+                </div>
+
+                <!-- Signature Pad Block -->
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="block text-[10px] font-semibold text-slate-400">ลายเซ็นลูกค้าปลายทาง (ลงชื่อนิ้วสัมผัส)</label>
+                    <button type="button" onclick="clearSignature('${order.order_id}')" class="text-[9px] text-rose-400 hover:underline">✕ ล้างลายเซ็น</button>
+                  </div>
+                  <div class="bg-slate-950 border border-slate-800 rounded-xl p-1 relative overflow-hidden">
+                    <canvas id="sig-canvas-${order.order_id}" width="350" height="110" class="w-full bg-slate-950/80 rounded-lg cursor-crosshair border border-slate-900"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="submitDriverReport('${order.order_id}')" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold py-3 px-4 rounded-xl text-xs transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer">
+                ⚡ ส่งงานและระบุพิกัด GPS ปัจจุบัน
+              </button>
+            </div>`;
+        } else if (order.status === 'Delivered') {
+          statusBadge = '<span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full font-bold">✅ ส่งมอบสมบูรณ์</span>';
+          actionArea = `
+            <div class="pt-3 border-t border-slate-900/60 text-slate-500 text-[10px] leading-relaxed">
+              <p>📍 พิกัดส่งของ: ${order.last_location || 'ไม่มีการบันทึก GPS'}</p>
+              <p>⏱️ เวลาอัปเดต: ${new Date(order.updated_at).toLocaleString('th-TH')}</p>
+              ${order.photo_url ? `<p>🔗 <a href="${order.photo_url}" target="_blank" class="text-indigo-400 underline">ลิงก์ภาพหลักฐานส่งมอบ</a></p>` : ''}
+              ${order.signature_url ? `<p>✍️ <a href="${order.signature_url}" target="_blank" class="text-emerald-400 underline">ลิงก์ภาพลายเซ็นรับของ</a></p>` : ''}
+            </div>`;
+        } else if (order.status === 'Packing') {
+          statusBadge = '<span class="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-0.5 rounded-full font-bold animate-pulse">📦 คลังกำลังแพ็ก</span>';
+          actionArea = `<p class="text-[10px] text-slate-500 pt-2">กรุณารอฝ่ายคลังสินค้าจัดเรียงหีบห่อขึ้นรถ เพื่อให้ระบบปลดล็อกสถานะวิ่งนำส่ง</p>`;
+        }
+
+        const mapsQuery = encodeURIComponent(order.delivery_address);
+        const mapsLink = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+
+        listContainer.innerHTML += `
+          <div class="glass-card rounded-3xl p-5 glow-indigo space-y-4 border border-slate-800/80 animate-fade-in">
+            <div class="flex items-center justify-between border-b border-slate-900 pb-3">
+              <div>
+                <p class="text-[9px] font-semibold text-slate-500 uppercase">รหัสใบส่งของ</p>
+                <p class="text-sm font-bold font-outfit text-indigo-300 mt-0.5">${order.order_id}</p>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <!-- Customer & Cargo information -->
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-500">ผู้รับมอบ:</span>
+                <span class="font-bold text-slate-200">คุณ ${order.customer_name}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">สินค้า:</span>
+                <span class="font-bold text-slate-200">${prodName} <span class="text-indigo-400 font-outfit">x${order.order_qty}</span></span>
+              </div>
+              <div class="space-y-1">
+                <span class="text-slate-500 block">ปลายทางส่งสินค้า:</span>
+                <div class="flex items-start justify-between gap-3 text-slate-300 leading-relaxed bg-slate-950/60 p-2.5 rounded-xl border border-slate-900">
+                  <span class="flex-grow">${order.delivery_address}</span>
+                  <a href="${mapsLink}" target="_blank" class="shrink-0 bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1 transition-all text-[10px] cursor-pointer">
+                    📍 นำทาง
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            ${actionArea}
+          </div>`;
+      });
+
+      // เรียกใช้งานแคนวาสวาดภาพลายเซ็นเฉพาะตัวที่มีสถานะ Shipping
+      myOrders.forEach(order => {
+        if (order.status === 'Shipping') {
+          setTimeout(() => initSignaturePad(order.order_id), 100);
+        }
+      });
+    }
+
+    function initSignaturePad(orderId) {
+      const canvas = document.getElementById(`sig-canvas-${orderId}`);
+      if (!canvas) return;
+      
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#818cf8'; // สีครามเด่น
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let drawing = false;
+
+      // Mouse Events
+      canvas.onmousedown = (e) => {
+        drawing = true;
+        const rect = canvas.getBoundingClientRect();
+        ctx.beginPath();
+        ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+      };
+      canvas.onmousemove = (e) => {
+        if (!drawing) return;
+        const rect = canvas.getBoundingClientRect();
+        ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+        ctx.stroke();
+      };
+      canvas.onmouseup = () => { drawing = false; };
+      canvas.onmouseleave = () => { drawing = false; };
+
+      // Touch Events (สำหรับโทรศัพท์มือถือ)
+      canvas.ontouchstart = (e) => {
+        e.preventDefault();
+        drawing = true;
+        const rect = canvas.getBoundingClientRect();
+        const touch = e.touches[0];
+        ctx.beginPath();
+        ctx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+      };
+      canvas.ontouchmove = (e) => {
+        e.preventDefault();
+        if (!drawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const touch = e.touches[0];
+        ctx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+        ctx.stroke();
+      };
+      canvas.ontouchend = () => { drawing = false; };
+
+      // บันทึกลงใน Map สิทธิ์ลายเซ็น
+      canvasMap[orderId] = canvas;
+    }
+
+    function clearSignature(orderId) {
+      const canvas = canvasMap[orderId];
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function submitDriverReport(orderId) {
+      const status = document.getElementById(`status-${orderId}`).value;
+      const photoUrl = document.getElementById(`photo-${orderId}`).value.trim();
+      const canvas = canvasMap[orderId];
+
+      let signatureBase64 = "";
+      if (canvas) {
+        // ตรวจสอบความว่างเปล่าของลายเซ็น (เช็คพิกเซล)
+        const ctx = canvas.getContext('2d');
+        const buffer = new Uint32Array(ctx.getImageData(0, 0, canvas.width, canvas.height).data.buffer);
+        const isBlank = !buffer.some(color => color !== 0);
+        
+        if (!isBlank) {
+          signatureBase64 = canvas.toDataURL("image/png");
+        } else if (status === 'Delivered') {
+          alert("กรุณาให้ลูกค้าลงลายเซ็นรับมอบสินค้าก่อนทำการยืนยันส่งมอบงาน!");
+          return;
+        }
+      }
+
+      if (navigator.geolocation) {
+        const syncStatus = document.getElementById('syncStatus');
+        syncStatus.innerText = "🛰️ จับพิกัดดาวเทียม GPS ปัจจุบัน...";
+        syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const payload = {
+              action: "updateOrderStatus",
+              order_id: orderId,
+              status: status,
+              lat: position.coords.latitude,
+              lng: position.coords.longitude,
+              photo_url: photoUrl,
+              signature_base64: signatureBase64
+            };
+
+            syncStatus.innerText = "📡 กำลังนำส่งพยานหลักฐาน...";
+
+            fetch(API_ENDPOINT, {
+              method: "POST",
+              body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+              if (data.status === "success") {
+                alert('อัปเดตส่งใบงานจัดส่งสินค้าสมบูรณ์แล้ว!');
+                fetchDriverDashboardData();
+              } else {
+                showError("ล้มเหลว: " + data.message);
+              }
+            })
+            .catch(err => {
+              showError("เกิดข้อผิดพลาดในการเชื่อมโยง: " + err.message);
+            });
+          },
+          (err) => {
+            alert('ล้มเหลวในการจับสัญญาณ GPS กรุณาอนุญาตสิทธิ์การนำทางในตัวเครื่อง');
+            syncStatus.innerText = "❌ ระบุตำแหน่งล้มเหลว";
+            syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20";
+          },
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
+      } else {
+        alert('บราวเซอร์บนมือถือนี้ไม่รองรับระบบ Geolocation');
+      }
+    }
+  </script>
+</body>
+</html>

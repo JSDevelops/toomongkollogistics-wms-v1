@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เข้าสู่ระบบ - บริษัท โตมงคล จำกัด</title>
+  <!-- Google Fonts: Outfit for numbers/headings, Inter for Thai text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .font-outfit {
+      font-family: 'Outfit', sans-serif;
+    }
+    .glow-indigo {
+      box-shadow: 0 0 50px -10px rgba(99, 102, 241, 0.15);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(51, 65, 85, 0.4);
+      backdrop-filter: blur(16px);
+    }
+  </style>
+</head>
+<body class="min-h-full bg-slate-950 text-slate-100 flex flex-col justify-between overflow-x-hidden antialiased">
+
+  <!-- Background decorative light blobs -->
+  <div class="absolute top-[-10%] left-[-10%] w-[60%] h-[40%] rounded-full bg-indigo-900/10 blur-[150px] pointer-events-none"></div>
+  <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-violet-900/10 blur-[150px] pointer-events-none"></div>
+
+  <!-- LOGIN WORKSPACE -->
+  <div id="login-workspace" class="w-full max-w-md mx-auto my-auto px-4 py-8 relative z-10 flex flex-col justify-center animate-fade-in">
+    <div class="text-center mb-8">
+      <div class="inline-flex p-3 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 mb-4 shadow-inner">
+        <!-- SVG Key/Lock Icon -->
+        <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a3 3 0 0 1-3 3m3 0H9m12 0a9 9 0 1 1-9-9c1.64 0 3.19.44 4.54 1.22" />
+        </svg>
+      </div>
+      <h1 class="text-2xl font-outfit font-extrabold bg-gradient-to-r from-white via-slate-100 to-indigo-300 bg-clip-text text-transparent">
+        TOOMONGKOL LOGISTICS
+      </h1>
+      <p class="text-xs text-slate-400 mt-2 font-medium tracking-wide">
+        ระบบยืนยันสิทธิ์เข้าปฏิบัติงานคลังสินค้าและจัดส่ง (หนองคาย)
+      </p>
+    </div>
+
+    <main class="bg-slate-900/60 border border-slate-800/80 rounded-3xl p-6 glow-indigo backdrop-blur-xl shadow-2xl relative overflow-hidden transition-all duration-300">
+      <div class="mb-4 text-center">
+        <span id="syncStatus" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+          กำลังเตรียมฐานข้อมูล...
+        </span>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-5">
+        <div>
+          <label for="login-passcode" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+            รหัสประจำตัวพนักงาน / Passcode
+          </label>
+          <input 
+            type="text" 
+            id="login-passcode" 
+            required
+            disabled
+            placeholder="กำลังโหลดข้อมูล..." 
+            class="w-full px-4 py-3.5 bg-slate-950/80 border border-slate-800 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 text-base font-semibold placeholder:text-slate-600 transition-all duration-200"
+          >
+        </div>
+        
+        <button 
+          type="submit" 
+          id="login-btn"
+          disabled
+          class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-indigo-900/30 transition-all duration-300 text-base flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          ยืนยันตัวตนเพื่อเริ่มทำงาน
+        </button>
+      </form>
+
+      <div id="login-error" class="mt-4 text-center text-xs text-rose-400 font-semibold hidden bg-rose-950/30 border border-rose-900/50 p-2.5 rounded-xl">
+        ❌ รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบรหัสของท่านอีกครั้ง
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Footer Branding -->
+  <footer class="py-4 text-center text-[10px] text-slate-600 border-t border-slate-900/60 relative z-10 mt-6">
+    &copy; 2026 บริษัท โตมงคล จำกัด (หนองคาย) • ระบบคลังสินค้าและจัดส่งอัจฉริยะ (WMS)
+  </footer>
+
+  <script>
+    const API_ENDPOINT = "https://script.google.com/macros/s/AKfycbxoMyYRU8U25ELhLQOgieHDbEFchYiQ17jAnUoDbpOW6-3uiwbGsUXFrFKki9i_TRL9bg/exec";
+
+    let appState = {
+      users: [],
+      logistics: []
+    };
+
+    window.onload = function() {
+      // 1. ตรวจสอบว่าเคยเข้าสู่ระบบแล้วหรือยัง ถ้าเคยให้ข้ามหน้าเข้าสู่ระบบไปยังบทบาทของตนเองได้เลย
+      const savedUser = localStorage.getItem("tmk_current_user");
+      if (savedUser) {
+        try {
+          const user = JSON.parse(savedUser);
+          if (user.role === 'Admin') {
+            window.location.href = "admin.html";
+            return;
+          } else if (user.role === 'Warehouse') {
+            window.location.href = "warehouse.html";
+            return;
+          } else if (user.role === 'Approver') {
+            window.location.href = "approver.html";
+            return;
+          } else if (user.role === 'Driver') {
+            window.location.href = "driver.html";
+            return;
+          }
+        } catch (e) {
+          console.error("เซสชั่นเก่าไม่ถูกต้อง กำลังเคลียร์...", e);
+          localStorage.removeItem("tmk_current_user");
+        }
+      }
+
+      // 2. ดึงข้อมูลบัญชีผู้ใช้งานจาก Google Sheets สำหรับตรวจสอบรหัสผ่าน
+      fetchUsersData();
+    };
+
+    function fetchUsersData() {
+      const syncStatus = document.getElementById('syncStatus');
+      const passcodeField = document.getElementById('login-passcode');
+      const loginBtn = document.getElementById('login-btn');
+
+      fetch(`${API_ENDPOINT}?action=getDashboardData`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "success") {
+            appState.users = data.users || [];
+            appState.logistics = data.logistics || [];
+
+            syncStatus.innerText = "✅ พร้อมเชื่อมต่อ";
+            syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+            
+            passcodeField.disabled = false;
+            passcodeField.placeholder = "กรอกรหัสประจำตัวเพื่อเข้าสู่ระบบ...";
+            loginBtn.disabled = false;
+          } else {
+            syncStatus.innerText = "❌ เชื่อมต่อผิดพลาด: " + data.message;
+            syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20";
+          }
+        })
+        .catch(err => {
+          syncStatus.innerText = "❌ เกิดข้อผิดพลาดเชื่อมต่อเครือข่าย";
+          syncStatus.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20";
+          console.error(err);
+        });
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const passcode = document.getElementById('login-passcode').value.trim();
+      const errorDiv = document.getElementById('login-error');
+      errorDiv.classList.add('hidden');
+
+      if (!passcode) return;
+
+      // 1. ตรวจสอบในตารางพนักงาน (Admin, Warehouse, Approver)
+      let foundUser = appState.users.find(u => String(u.user_id).trim() === passcode);
+
+      if (foundUser) {
+        const currentUser = {
+          user_id: String(foundUser.user_id).trim(),
+          user_name: foundUser.user_name,
+          role: foundUser.role
+        };
+        localStorage.setItem("tmk_current_user", JSON.stringify(currentUser));
+        
+        // นำทางไปยังบทบาทหน้าที่
+        if (currentUser.role === 'Admin') {
+          window.location.href = "admin.html";
+        } else if (currentUser.role === 'Warehouse') {
+          window.location.href = "warehouse.html";
+        } else if (currentUser.role === 'Approver') {
+          window.location.href = "approver.html";
+        }
+        return;
+      }
+
+      // 2. ตรวจสอบในกลุ่มคนขับรถจัดส่ง (Driver)
+      let foundDriver = appState.logistics.find(d => String(d.driver_id).trim() === passcode);
+      if (foundDriver) {
+        const currentDriver = {
+          driver_id: String(foundDriver.driver_id).trim(),
+          driver_name: foundDriver.driver_name,
+          vehicle_plate: foundDriver.vehicle_plate
+        };
+        // คนรถใช้คีย์ tmk_driver_user เป็นหลักใน driver.html
+        localStorage.setItem("tmk_driver_user", JSON.stringify(currentDriver));
+        
+        // เผื่อบันทึกในเซสชั่นหลักด้วย
+        localStorage.setItem("tmk_current_user", JSON.stringify({
+          user_id: currentDriver.driver_id,
+          user_name: currentDriver.driver_name,
+          role: "Driver"
+        }));
+
+        window.location.href = "driver.html";
+        return;
+      }
+
+      // 3. ถ้ารหัสไม่ตรงกับใครเลย
+      errorDiv.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
